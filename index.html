@@ -89,6 +89,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10
 .dossier{position:sticky;top:84px;background:var(--deck);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .dhead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:22px;background:radial-gradient(ellipse 70% 90% at 15% 80%,rgba(79,195,247,.18),transparent 70%),var(--deck2);border-bottom:1px solid var(--line)}
 .dhead img{width:150px;height:190px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.dhead img.pt{height:150px;border-radius:14px;align-self:center}
 .dhead h3{font-size:clamp(28px,3vw,38px)}
 .dhead .sub{color:var(--cyan);font-weight:600;margin-top:4px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -283,7 +284,7 @@ function show(id,scroll){
   for(const c of grid.querySelectorAll('.card'))c.setAttribute('aria-current',c.dataset.id===id);
   const kit=v.kit.map(a=>{const k=esc(a.k);const meta=a.k==='P'?'':` <span class="meta">${a.cd!=='–'?esc(a.cd)+' s':''}${a.m&&a.m!=='–'?' · '+esc(a.m)+' mana':''}</span>`;
     return `<li><img src="assets/v/${esc(v.id)}-${k}.png" alt=""><div><div class="kn"><span class="key ${a.k==='R'?'r':a.k==='P'?'p':''}">${a.k==='P'?'Passive':k}</span><b>${esc(a.n)}</b>${meta}</div><p>${esc(a.x)}</p></div></li>`}).join('');
-  dos.innerHTML=`<div class="dhead"><img src="assets/v/${esc(v.id)}-m.webp" alt="${esc(v.name)} in-game model"><div><h3>${esc(v.name)}</h3><p class="sub">${esc(tc(v.title))}</p><div class="pills"><span>${esc(v.cls)}</span><span>${esc(v.faction)}</span></div><p class="lore">${esc(v.lore)}</p></div></div><div class="dbody"><p>${esc(v.desc)}</p><ul class="kit">${kit}</ul></div>`;
+  dos.innerHTML=`<div class="dhead"><img src="assets/v/${esc(v.id)}-m.webp" alt="${esc(v.name)}" onerror="this.onerror=null;this.src='assets/v/${esc(v.id)}-portrait.png';this.classList.add('pt')"><div><h3>${esc(v.name)}</h3><p class="sub">${esc(tc(v.title))}</p><div class="pills"><span>${esc(v.cls)}</span><span>${esc(v.faction)}</span></div><p class="lore">${esc(v.lore)}</p></div></div><div class="dbody"><p>${esc(v.desc)}</p><ul class="kit">${kit}</ul></div>`;
   if(scroll&&innerWidth<=900)dos.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 fetch('voyagers.json').then(r=>r.json()).then(d=>{V=d;cur=(V.find(v=>v.id==='astronaut')||V[0]).id;renderGrid();show(cur)}).catch(()=>{grid.innerHTML='<p class="empty">The Voyager list could not load.</p>'});

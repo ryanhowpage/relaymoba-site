@@ -1,9 +1,18 @@
-name: Update patch notes from main
+name: Update site from the game's main branch
+
+# Hourly: refreshes patch notes, and when main has new commits, rebuilds the
+# Voyager list (kit text from the game itself, via Godot) plus portraits and
+# ability icons. Only main (LIVE) content is used.
 
 on:
   schedule:
-    - cron: "17 * * * *"   # hourly
-  workflow_dispatch: {}
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild Voyagers even if main has not changed
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,24 +21,90 @@ concurrency:
   group: update-content
   cancel-in-progress: false
 
+env:
+  GAME_REPO: ryanhowpage/MOBA-prototype
+  GODOT_VERSION: "4.7.1"
+
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - name: Pull the latest main patch notes
         run: python tools/update_patch_notes.py
+
+      - name: Has main changed?
+        id: main
+        run: |
+          sha=$(git ls-remote "https://github.com/${GAME_REPO}" refs/heads/main | cut -f1)
+          last=$(cat .game-main-sha 2>/dev/null || true)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "$last" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "main is still $sha; Voyagers are up to date."
+          fi
+
+      - name: Check out the game (main)
+        if: steps.main.outputs.changed == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GAME_REPO }}
+          ref: ${{ steps.main.outputs.sha }}
+          path: game
+
+      - name: Cache Godot
+        if: steps.main.outputs.changed == 'true'
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-editor
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.main.outputs.changed == 'true' && steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot
+          base=https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Dump Voyager kits from the game
+        if: steps.main.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p game/zz
+          cp tools/godot/dump.gd tools/godot/dump.tscn game/zz/
+          ~/godot/godot --headless --path game --import > /dev/null 2>&1 || true
+          ~/godot/godot --headless --path game res://zz/dump.tscn
+          test -s /tmp/kits.json
+
+      - name: Rebuild voyagers.json and art
+        if: steps.main.outputs.changed == 'true'
+        run: |
+          pip install --quiet pillow
+          python tools/build_voyagers.py game /tmp/kits.json
+          echo "${{ steps.main.outputs.sha }}" > .game-main-sha
+          rm -rf game
+
       - name: Commit if anything changed
         run: |
-          if git diff --quiet -- patch-notes.json; then
-            echo "Patch notes already up to date."
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Site already up to date."
             exit 0
           fi
           git config user.name "relaymoba-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add patch-notes.json
-          git commit -m "Update patch notes from main"
+          git commit -m "Update site from game main"
           git push
