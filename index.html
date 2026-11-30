@@ -120,6 +120,11 @@ nav .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10
 .soon p{color:var(--body);font-size:15px}
 @media(max-width:900px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.soon{grid-template-columns:minmax(0,1fr)}.sils img:nth-child(n+5){display:none}}
+/* trailer dialog */
+#tdlg{border:1px solid var(--line);border-radius:14px;padding:0;background:#000;width:min(1100px,94vw);max-width:none}
+#tdlg::backdrop{background:rgba(5,6,14,.85)}
+#tdlg video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+#tdlg .x{position:absolute;top:8px;right:8px;z-index:2;background:rgba(10,12,26,.8);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:600 18px Inter,sans-serif;cursor:pointer}
 /* patch notes */
 .notes{margin-top:28px;display:grid;gap:12px}
 .note{background:var(--deck);border:1px solid var(--line);border-radius:12px}
@@ -162,7 +167,7 @@ footer .brand{font-size:17px;color:var(--ink)}
 
 <header class="hero" id="top">
   <img class="poster" src="assets/poster.jpg" alt="">
-  <video id="vid" src="assets/trailer.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline aria-label="Gameplay trailer: team fights on Relay Prime and The Spire"></video>
+  <video id="vid" src="assets/trailer.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline aria-label="Gameplay footage: team fights on Relay Prime, The Spire and The Delta"></video>
   <div class="wrap">
     <img class="mark" src="assets/mark.png" alt="">
     <h1>Ryan's Relay</h1>
@@ -172,12 +177,15 @@ footer .brand{font-size:17px;color:var(--ink)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
         Download for Windows
       </a>
+      <button class="btn sec" type="button" id="watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the Trailer</button>
       <a class="btn sec" href="https://discord.gg/hCCgKKyq9p">Join the Discord</a>
       <small>Windows · the 7 MB launcher installs the game and keeps it up to date</small>
     </div>
   </div>
-  <button class="sound" id="pause" type="button">Pause Trailer</button>
+  <button class="sound" id="pause" type="button">Pause Video</button>
 </header>
+
+<dialog id="tdlg" aria-label="Ryan's Relay trailer"><button class="x" type="button" id="tclose" aria-label="Close trailer">✕</button><video id="tvid" src="assets/trailer-full.mp4" poster="assets/trailer-full-poster.jpg" controls playsinline preload="none"></video></dialog>
 
 <section class="facts" aria-label="At a glance">
   <div><b>33</b><span>Voyagers, each with their own kit!</span></div>
@@ -263,9 +271,15 @@ footer .brand{font-size:17px;color:var(--ink)}
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vid=document.getElementById('vid'),pb=document.getElementById('pause');
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){vid.pause();vid.removeAttribute('autoplay');pb.textContent='Play Trailer'}
-pb.addEventListener('click',()=>{if(vid.paused){vid.play().catch(()=>{});pb.textContent='Pause Trailer'}else{vid.pause();pb.textContent='Play Trailer'}});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){vid.pause();vid.removeAttribute('autoplay');pb.textContent='Play Video'}
+pb.addEventListener('click',()=>{if(vid.paused){vid.play().catch(()=>{});pb.textContent='Pause Video'}else{vid.pause();pb.textContent='Play Video'}});
 
+const dlg=document.getElementById('tdlg'),tv=document.getElementById('tvid');
+document.getElementById('watch').addEventListener('click',()=>{vid.pause();pb.textContent='Play Video';if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');tv.play().catch(()=>{})});
+const closeT=()=>{tv.pause();dlg.close?dlg.close():dlg.removeAttribute('open')};
+document.getElementById('tclose').addEventListener('click',closeT);
+dlg.addEventListener('close',()=>tv.pause());
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeT()});
 let V=[],cls='All',cur=null;
 const grid=document.getElementById('grid'),dos=document.getElementById('dossier'),chips=document.getElementById('chips'),q=document.getElementById('q');
 const CLASSES=['All','Tank','Warden','Fighter','Engage','Assassin','Mage','Marksman','Enchanter'];
