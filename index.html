@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ryan's Relay</title>
+<meta name="description" content="Ryan's Relay is a sci-fi MOBA: 5v5, 3v3v3 and The Spire in one client, with 33 Voyagers.">
+<link rel="icon" href="assets/mark.png">
+<meta property="og:title" content="Ryan's Relay">
+<meta property="og:description" content="A positionless space MOBA. Pick any of 33 Voyagers, play any lane, and overload the enemy reactor core.">
+<meta property="og:image" content="https://relaymoba.com/assets/poster.jpg">
+<meta property="og:url" content="https://relaymoba.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game talking to a new player at the station door: short, confident, a little mysterious.
+   IDEA: the site is the relay station's own terminal, a dark deck lit by blue and red team rim light, like the main menu.
+   PICTURE: live gameplay footage filling the first screen, the Ryan's Relay mark and one Download button over it.
+   COLOUR and TYPE: indigo void and starfield violet from the menu, blue-team cyan as the action colour, red team as support; Chakra Petch + Inter.
+   LAYOUT: video hero, modes as three map cards, a Voyager browser (grid + dossier panel), patch notes, Discord band, footer. */
+:root{color-scheme:dark;--bg:#0a0c1a;--deck:#121530;--deck2:#191d40;--line:#2a2f5c;--ink:#eef1fb;--body:#b9c0dc;--dim:#8a92b8;--cyan:#4fc3f7;--red:#ff5d73;--gold:#ffc857}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:'Chakra Petch',Verdana,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px}
+p{margin:0}a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--body);max-width:62ch;margin-top:12px;font-size:17px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px/1 Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.pri{background:var(--cyan);color:#06121c;box-shadow:0 0 24px rgba(79,195,247,.45)}
+.btn.pri:hover{background:#7dd6fb}
+.btn.sec{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);color:var(--ink)}
+.btn.sec:hover{background:rgba(255,255,255,.12)}
+.btn svg{width:20px;height:20px;flex:none}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(10,12,26,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:20px;letter-spacing:.02em}
+.brand img{width:34px;height:34px;border-radius:50%}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto;align-items:center}
+.links a{text-decoration:none;color:var(--body);font-weight:500;padding:10px 0}
+.links a:hover{color:var(--ink)}
+.links .btn{min-height:40px;padding:0 16px;font-size:15px}
+/* hero */
+.hero{position:relative;min-height:min(86vh,820px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,12,26,.25) 0%,rgba(10,12,26,.1) 40%,rgba(10,12,26,.92) 88%,var(--bg) 100%),radial-gradient(ellipse 60% 50% at 20% 85%,rgba(10,12,26,.7),transparent 70%)}
+.hero .wrap{width:100%;padding:0 max(5vw,16px) clamp(40px,7vw,90px)}
+.hero .mark{width:clamp(64px,8vw,92px);border-radius:50%;filter:drop-shadow(0 0 18px rgba(79,195,247,.6))}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:.01em;margin-top:14px;text-shadow:0 0 30px rgba(79,195,247,.45)}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:#dfe4f7;max-width:46ch;margin-top:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.cta small{color:var(--dim);font-size:14px;flex-basis:100%}
+.sound{position:absolute;right:max(5vw,16px);bottom:clamp(40px,7vw,90px);background:rgba(10,12,26,.6);border:1px solid rgba(255,255,255,.22);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:500 14px Inter,sans-serif;cursor:pointer}
+/* stats strip */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);background:var(--deck)}
+.facts div{padding:22px max(2vw,14px);border-inline-start:1px solid var(--line)}
+.facts div:first-child{border:0}
+.facts b{display:block;font:700 clamp(26px,3vw,36px)/1 'Chakra Petch',sans-serif;color:var(--cyan)}
+.facts span{color:var(--body);font-size:15px}
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.mode{background:var(--deck);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.mode img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:1px solid var(--line)}
+.mode div{padding:18px 20px 22px}
+.mode .tag{font:600 13px Inter,sans-serif;color:var(--cyan)}
+.mode h3{margin:6px 0 8px}
+.mode p{color:var(--body);font-size:15px}
+/* voyagers */
+#voyagers{background:linear-gradient(180deg,var(--bg),#0f1029 30%,#0f1029 70%,var(--bg))}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 14px/1 Inter,sans-serif;color:var(--body);background:var(--deck);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--cyan);color:#06121c;border-color:var(--cyan)}
+.search{flex:1 1 200px;max-width:280px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--deck);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+.vb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin-top:22px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;border-radius:12px;background:var(--deck);border:1px solid var(--line);padding:8px 8px 10px;text-align:center;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:#4a5194}
+.card:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.card[aria-current=true]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(79,195,247,.3)}
+.card img{width:100%;aspect-ratio:1;border-radius:8px;display:block;image-rendering:auto}
+.card b{display:block;font:600 14px/1.2 'Chakra Petch',sans-serif;margin-top:7px}
+.card span{display:block;font-size:12.5px;color:var(--dim)}
+.empty{grid-column:1/-1;color:var(--dim);padding:24px 0}
+.dossier{position:sticky;top:84px;background:var(--deck);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dhead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:22px;background:radial-gradient(ellipse 70% 90% at 15% 80%,rgba(79,195,247,.18),transparent 70%),var(--deck2);border-bottom:1px solid var(--line)}
+.dhead img{width:150px;height:190px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.dhead h3{font-size:clamp(28px,3vw,38px)}
+.dhead .sub{color:var(--cyan);font-weight:600;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pills span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--body);background:rgba(0,0,0,.2)}
+.lore{font-style:italic;color:#d6dbf0;margin-top:12px;font-size:15px}
+.dbody{padding:18px 22px 22px}
+.dbody>p{color:var(--body);font-size:15px}
+.kit{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.kit li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.kit img{width:52px;height:52px;border-radius:9px;border:1px solid var(--line)}
+.kit .kn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.kit .kn b{font:600 16px 'Chakra Petch',sans-serif}
+.kit .key{font:700 13px Inter,sans-serif;color:#06121c;background:var(--cyan);border-radius:5px;padding:1px 7px}
+.kit .key.r{background:var(--red);color:#1a0509}
+.kit .key.p{background:var(--gold)}
+.kit .meta{font-size:13px;color:var(--dim);white-space:nowrap}
+.kit p{font-size:14.5px;color:var(--body);margin-top:3px}
+/* coming soon */
+#coming-soon{background:radial-gradient(ellipse 60% 60% at 80% 0%,rgba(79,195,247,.12),transparent 70%),var(--bg)}
+.soonhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+.badge{font:700 14px/1 Inter,sans-serif;color:#1a1200;background:var(--gold);border-radius:6px;padding:6px 10px}
+.sils{display:flex;gap:clamp(4px,1.5vw,18px);justify-content:center;align-items:flex-end;margin:30px 0 4px;overflow:hidden;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sils img{height:clamp(90px,15vw,180px);width:auto;flex:none}
+.sils-cap{text-align:center;color:var(--dim);font-size:14px;margin-top:10px}
+.soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.soon article{background:var(--deck);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.soon h3{font-size:20px;margin-bottom:8px}
+.soon p{color:var(--body);font-size:15px}
+@media(max-width:900px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.soon{grid-template-columns:minmax(0,1fr)}.sils img:nth-child(n+5){display:none}}
+/* patch notes */
+.notes{margin-top:28px;display:grid;gap:12px}
+.note{background:var(--deck);border:1px solid var(--line);border-radius:12px}
+.note summary{cursor:pointer;list-style:none;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;padding:16px 20px;min-height:44px}
+.note summary::-webkit-details-marker{display:none}
+.note summary::after{content:"+";margin-left:auto;font:600 20px Inter;color:var(--dim)}
+.note[open] summary::after{content:"–"}
+.note time{font-size:14px;color:var(--cyan);white-space:nowrap;font-weight:600}
+.note h3{font-size:19px}
+.note ul{margin:0;padding:0 24px 18px 40px;color:var(--body);font-size:15px;display:grid;gap:8px}
+/* discord */
+.discord{background:radial-gradient(ellipse 50% 90% at 85% 50%,rgba(88,101,242,.35),transparent 70%),var(--deck);border-block:1px solid var(--line)}
+.discord .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.dbtn{background:#5865f2;color:#fff}
+.dbtn:hover{background:#6f7af5}
+.discord img{width:100%;max-width:420px;justify-self:end;border-radius:14px;border:1px solid var(--line)}
+footer{padding:36px max(5vw,16px);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer .brand{font-size:17px;color:var(--ink)}
+.mock{margin-left:auto}
+@media(max-width:900px){.vb{grid-template-columns:minmax(0,1fr)}.dossier{position:static}.modes{grid-template-columns:minmax(0,1fr)}.mode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.mode img{height:100%;aspect-ratio:auto;border:0}}
+@media(max-width:600px){.links a:not(.btn){display:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border:0}.facts div{border-top:1px solid var(--line)}.mode{display:flex}.mode img{aspect-ratio:16/9}.dhead{grid-template-columns:96px minmax(0,1fr)}.dhead img{width:96px;height:130px}.discord .wrap{grid-template-columns:minmax(0,1fr)}.discord img{justify-self:start}.sound{top:16px;bottom:auto}.mock{margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/mark.png" alt="">Ryan's Relay</a>
+    <div class="links">
+      <a href="#modes">Modes</a>
+      <a href="#voyagers">Voyagers</a>
+      <a href="#coming-soon">Coming Soon!</a>
+      <a href="#patch-notes">Patch Notes</a>
+      <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+      <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <img class="poster" src="assets/poster.jpg" alt="">
+  <video id="vid" src="assets/trailer.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline aria-label="Gameplay trailer: team fights on Relay Prime and The Spire"></video>
+  <div class="wrap">
+    <img class="mark" src="assets/mark.png" alt="">
+    <h1>Ryan's Relay</h1>
+    <p>A positionless space MOBA. Pick any of 33 Voyagers, play any lane, and overload the enemy reactor core before they reach yours.</p>
+    <div class="cta">
+      <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        Download for Windows
+      </a>
+      <a class="btn sec" href="https://discord.gg/hCCgKKyq9p">Join the Discord</a>
+      <small>Windows · the 7 MB launcher installs the game and keeps it up to date</small>
+    </div>
+  </div>
+  <button class="sound" id="pause" type="button">Pause Trailer</button>
+</header>
+
+<section class="facts" aria-label="At a glance">
+  <div><b>33</b><span>Voyagers, each with their own kit!</span></div>
+  <div><b>3</b><span>maps in one client!</span></div>
+  <div><b>8</b><span>classes, from Tank to Assassin!</span></div>
+  <div><b>0</b><span>fixed roles: any Voyager, any lane!</span></div>
+</section>
+
+<section class="band" id="modes">
+  <div class="wrap">
+    <h2>Three Ways to Fight for the Relay</h2>
+    <p class="lead">One download plays every mode. Play online with friends, or offline against bots. Bots fill every seat a person doesn't take.</p>
+    <div class="modes">
+      <article class="mode"><img src="assets/mode-5v5.jpg" alt="Overview of the Relay Prime map" loading="lazy"><div><span class="tag">5v5 · Relay Prime</span><h3>The Classic War</h3><p>Two teams, three lanes and a jungle full of neutral objectives. Break through towers and gates, then destroy the enemy core. Matches run 25 to 35 minutes.</p></div></article>
+      <article class="mode"><img src="assets/mode-3v3v3.jpg" alt="Top-down overview of The Delta, a triangular map" loading="lazy"><div><span class="tag">3v3v3 · The Delta</span><h3>Three Teams, One Triangle</h3><p>Our experimental mode: Blue, Green and Red share a three-sided map. Every fight has a third party watching, so pick your moment.</p></div></article>
+      <article class="mode"><img src="assets/mode-spire.jpg" alt="Overview diagram of The Spire: one lane with two towers and a core per side" loading="lazy"><div><span class="tag">1v1 to 5v5 · The Spire</span><h3>One Lane, No Hiding</h3><p>A single lane at any team size. Duel a friend, practise a new Voyager, or brawl 5v5 with nowhere to run.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="voyagers">
+  <div class="wrap">
+    <h2>Meet the Voyagers</h2>
+    <p class="lead">Clone patterns printed by the relay reactor, each with a past of their own. Choose one to read their story and full kit.</p>
+    <div class="tools">
+      <div class="chips" id="chips" role="group" aria-label="Filter by class"></div>
+      <input class="search" id="q" type="search" placeholder="Search Voyagers" aria-label="Search Voyagers">
+    </div>
+    <div class="vb">
+      <div class="grid" id="grid" aria-label="Voyager list"></div>
+      <article class="dossier" id="dossier" aria-live="polite"></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="coming-soon">
+  <div class="wrap">
+    <div class="soonhead"><h2>Coming Soon!</h2><span class="badge">In BETA Now</span></div>
+    <p class="lead">Our testers are already playing what's next. Here's a peek at what's on its way to everyone.</p>
+    <div class="sils" aria-hidden="true"><img src="assets/soon/s1.webp" alt=""><img src="assets/soon/s2.webp" alt=""><img src="assets/soon/s3.webp" alt=""><img src="assets/soon/s4.webp" alt=""><img src="assets/soon/s5.webp" alt=""><img src="assets/soon/s6.webp" alt=""><img src="assets/soon/s7.webp" alt=""><img src="assets/soon/s8.webp" alt=""></div>
+    <p class="sils-cap">25 new Voyagers are on their way, bringing the roster to 58. Who are they? You'll find out soon.</p>
+    <div class="soon">
+      <article><h3>25 New Voyagers</h3><p>New Tanks, Mages, Marksmen, Enchanters and more, each with their own model, kit, animations and sounds.</p></article>
+      <article><h3>Practice Range</h3><p>An offline sandbox with training dummies and no towers, minions or fog. Try any Voyager's kit before you take it online.</p></article>
+      <article><h3>62 New Items</h3><p>A much bigger shop with Forge Cores, anti-heal gear and new mana items, each active with its own animation and effects.</p></article>
+      <article><h3>Tournaments and Scrims</h3><p>Tournament draft with bans, team names, best-of series, pauses and referees for organised matches.</p></article>
+      <article><h3>Spectate and Replays</h3><p>Watch live with an auto director that follows the biggest fight and a spectator delay, and record replays of games you host.</p></article>
+      <article><h3>Every Story Told</h3><p>A full backstory for every Voyager right in the game, plus new pair bonds that reward picking partners who belong together.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="patch-notes">
+  <div class="wrap">
+    <h2>Patch Notes</h2>
+    <p class="lead">Every fix, feature and balance change, straight from the in-game notes.</p>
+    <div class="notes" id="notes"></div>
+  </div>
+</section>
+
+<section class="band discord">
+  <div class="wrap">
+    <div>
+      <h2>Find a Squad on Discord</h2>
+      <p class="lead">Get pinged when new Voyagers and patches land, report bugs, and find people to queue with.</p>
+      <div class="cta"><a class="btn dbtn" href="https://discord.gg/hCCgKKyq9p">Join the Ryan's Relay Discord</a></div>
+    </div>
+    <img src="assets/discord-banner.png" alt="Ryan's Relay logo on a violet field" loading="lazy">
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
+    <span>relaymoba.com</span>
+    <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+    <a href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
+    <span class="mock">© 2026 Ryan's Relay</span>
+  </div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vid=document.getElementById('vid'),pb=document.getElementById('pause');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){vid.pause();vid.removeAttribute('autoplay');pb.textContent='Play Trailer'}
+pb.addEventListener('click',()=>{if(vid.paused){vid.play().catch(()=>{});pb.textContent='Pause Trailer'}else{vid.pause();pb.textContent='Play Trailer'}});
+
+let V=[],cls='All',cur=null;
+const grid=document.getElementById('grid'),dos=document.getElementById('dossier'),chips=document.getElementById('chips'),q=document.getElementById('q');
+const CLASSES=['All','Tank','Warden','Fighter','Engage','Assassin','Mage','Marksman','Enchanter'];
+chips.innerHTML=CLASSES.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c==='All'}">${c}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cls=b.dataset.c;for(const x of chips.children)x.setAttribute('aria-pressed',x===b);renderGrid()});
+q.addEventListener('input',renderGrid);
+grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b)show(b.dataset.id,true)});
+
+function renderGrid(){
+  const s=q.value.trim().toLowerCase();
+  const list=V.filter(v=>(cls==='All'||v.cls===cls)&&(!s||(v.name+' '+v.title+' '+v.faction).toLowerCase().includes(s)));
+  grid.innerHTML=list.length?list.map(v=>`<button class="card" type="button" data-id="${esc(v.id)}" aria-current="${v.id===cur}"><img src="assets/v/${esc(v.id)}-portrait.png" alt="" loading="lazy"><b>${esc(v.name)}</b><span>${esc(v.cls)}</span></button>`).join(''):'<p class="empty">No Voyager matches that search.</p>';
+}
+function show(id,scroll){
+  const v=V.find(x=>x.id===id);if(!v)return;cur=id;
+  for(const c of grid.querySelectorAll('.card'))c.setAttribute('aria-current',c.dataset.id===id);
+  const kit=v.kit.map(a=>{const k=esc(a.k);const meta=a.k==='P'?'':` <span class="meta">${a.cd!=='–'?esc(a.cd)+' s':''}${a.m&&a.m!=='–'?' · '+esc(a.m)+' mana':''}</span>`;
+    return `<li><img src="assets/v/${esc(v.id)}-${k}.png" alt=""><div><div class="kn"><span class="key ${a.k==='R'?'r':a.k==='P'?'p':''}">${a.k==='P'?'Passive':k}</span><b>${esc(a.n)}</b>${meta}</div><p>${esc(a.x)}</p></div></li>`}).join('');
+  dos.innerHTML=`<div class="dhead"><img src="assets/v/${esc(v.id)}-m.webp" alt="${esc(v.name)} in-game model"><div><h3>${esc(v.name)}</h3><p class="sub">${esc(tc(v.title))}</p><div class="pills"><span>${esc(v.cls)}</span><span>${esc(v.faction)}</span></div><p class="lore">${esc(v.lore)}</p></div></div><div class="dbody"><p>${esc(v.desc)}</p><ul class="kit">${kit}</ul></div>`;
+  if(scroll&&innerWidth<=900)dos.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+fetch('voyagers.json').then(r=>r.json()).then(d=>{V=d;cur=(V.find(v=>v.id==='astronaut')||V[0]).id;renderGrid();show(cur)}).catch(()=>{grid.innerHTML='<p class="empty">The Voyager list could not load.</p>'});
+
+const SMALL=new Set(['a','an','the','and','but','or','nor','for','so','yet','as','at','by','in','of','on','to','up','via','vs','per','off','out','from','into','with']);
+const tc=t=>String(t??'').split(' ').map((w,i,a)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&i<a.length-1&&SMALL.has(lw)&&!/[:]$/.test(a[i-1]))return lw;return /^[a-z]/.test(w)?w[0].toUpperCase()+w.slice(1):w}).join(' ');
+const fmt=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+fetch('patch-notes.json').then(r=>r.json()).then(d=>{
+  document.getElementById('notes').innerHTML=d.map((e,i)=>`<details class="note"${i<2?' open':''}><summary><time datetime="${esc(e.date)}">${esc(fmt(e.date))}</time><h3>${esc(tc(e.title))}</h3></summary><ul>${e.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`).join('');
+}).catch(()=>{document.getElementById('notes').textContent='Patch notes could not load.'});
+}
+</script>
+</body>
+</html>
