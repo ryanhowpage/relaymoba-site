@@ -72,6 +72,16 @@ for c in sorted(kits, key=lambda c: s(c.get("name")).lower()):
         key = "P" if slot == "passive" else slot.upper()
         save_png(os.path.join(GAME, "art/abilities", "%s_%s.png" % (vid, slot)), os.path.join(OUT, "%s-%s.png" % (vid, key)), 64)
 
+# Site-side fixes for art that is out of date in the game repo: any file in
+# tools/overrides/ (named like assets/v/, e.g. astronaut-portrait.png) wins.
+# Delete an override once the game's own art is updated.
+ov = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides")
+if os.path.isdir(ov):
+    for f in sorted(os.listdir(ov)):
+        if f.endswith(".png") or f.endswith(".webp"):
+            Image.open(os.path.join(ov, f)).save(os.path.join(OUT, f), optimize=True)
+            print("override:", f)
+
 if not roster:
     sys.exit("No Voyagers found; leaving the site as it is.")
 with open("voyagers.json", "w", encoding="utf-8") as f:
