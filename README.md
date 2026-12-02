@@ -8,4 +8,4 @@ The Ryan's Relay website, served by GitHub Pages at https://relaymoba.com.
 - `codex/`: Item Codex, Voyager Codex and Build Creator, rebuilt from main by `tools/codex/build_codex.py`
 - `assets/`: trailer, map art, portraits, models and ability icons
 
-Only main-branch (LIVE) content goes here. BETA content stays private apart from the Coming Soon teaser.
+Only main-branch (LIVE) content goes here. BETA (DEV) content stays private.
