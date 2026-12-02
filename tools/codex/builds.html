@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build Creator</title>
+<link rel="icon" href="../assets/mark.png"><meta name="description" content="Build Creator for Ryan's Relay: plan item builds for any Voyager with live game data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE working tool, quiet and quick
+   IDEA the in-game shop's build editor, laid out as a loadout bench
+   PICTURE the build itself: a numbered list of item rows with Core/Flex dropdowns and live totals beside it
+   COLOUR codex hull black-teal, light ink, gold cost, coral Core, cyan Flex, stat colours by damage type
+   TYPE Chakra Petch for names and numbers, Inter for text
+   LAYOUT three columns on a laptop (Voyager + build, totals, item shop); stacks to build, totals, shop on a phone */
+:root{color-scheme:dark;--bg:#0b1214;--panel:#121b1f;--panel2:#18242a;--line:#24343b;--ink:#e8eef0;--mute:#97a8ae;--core:#ff6f5b;--flex:#55d0e6;--gold:#e8c46a;--k:#ff9466;--e:#86b4ff;--d:#79dca0;--s:#f3a0d0;--u:#c8d3d8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Chakra Petch",Inter,sans-serif}
+.top{padding:18px max(3vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1.1fr);gap:14px;padding:8px max(3vw,16px) 28px;align-items:start}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.pn h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+select,input,button{font:15px Inter;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px}
+input[type=search],input[type=text]{width:100%;font-size:16px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:#21323a}
+:focus-visible{outline:2px solid var(--flex);outline-offset:2px}
+.vrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}
+.vrow img{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.vrow .meta{color:var(--mute);font-size:13px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.row2>*{flex:1 1 140px}
+.list{display:grid;gap:6px;margin:6px 0}
+.it{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;border-left:3px solid var(--core)}
+.it.flex{border-left-color:var(--flex)}
+.it.start{border-left-color:var(--gold)}
+.it .slot{font:700 13px "Chakra Petch";text-align:center;color:var(--mute)}
+.it .slot b{display:block;color:var(--ink);font-size:15px}
+.it img{width:40px;height:40px;border-radius:7px}
+.it .nm{font-weight:600;font-size:14px}
+.it .nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.it .nm .keyh{color:#cdbcff}
+.it select{min-height:34px;font-size:13px;padding:0 6px}
+.it .bt{display:flex;gap:2px}
+.it .bt button{min-height:34px;min-width:34px;padding:0;font-size:14px;background:transparent;border-color:transparent;color:var(--mute)}
+.it .bt button:hover{color:var(--ink);background:var(--panel)}
+.over{font-size:12px;color:var(--mute);padding:4px 2px;border-top:1px dashed var(--line);margin-top:2px}
+.empty{color:var(--mute);font-size:14px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:9px}
+.tot{display:grid;gap:4px}
+.big{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.big .num{font-size:34px;color:var(--gold);font-weight:700}
+.big span{color:var(--mute);font-size:13px}
+.tl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;border-bottom:1px solid var(--line)}
+.tl span{color:var(--mute)}
+.tl b{font-family:"Chakra Petch";white-space:nowrap}
+.tl.k b{color:var(--k)}.tl.e b{color:var(--e)}.tl.d b{color:var(--d)}.tl.s b{color:var(--s)}
+.lvl{display:flex;gap:8px;align-items:center;margin:12px 0 6px;font-size:13px;color:var(--mute)}
+.lvl input{flex:1;accent-color:var(--core);min-height:auto}
+.warn{font-size:12.5px;color:#ffc78a;margin-top:8px}
+.shop .res{display:grid;gap:5px;max-height:70vh;overflow:auto;margin-top:8px;padding-right:2px}
+.si{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:48px;font-weight:400;width:100%}
+.si img{width:36px;height:36px;border-radius:6px}
+.si b{font-size:14px;display:block}
+.si small{color:var(--mute);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si .c{font:700 14px "Chakra Petch";color:var(--gold)}
+.tag{font:600 10.5px Inter;padding:1px 5px;border-radius:4px;background:#2a2440;color:#cdbcff;margin-left:4px;vertical-align:1px}
+.tag.n{background:var(--core);color:#1a0a07}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts button{flex:1 1 auto;font-size:13px}
+textarea{width:100%;min-height:120px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px ui-monospace,monospace;padding:8px;margin-top:8px}
+.chipsb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chipsb button{min-height:36px;font-size:13px;font-weight:500;border-radius:18px;padding:0 12px}
+.chipsb button.on{background:var(--core);color:#1a0a07;border-color:var(--core);font-weight:700}
+.chipsb button.add{border-style:dashed;color:var(--mute)}
+.note{color:var(--mute);font-size:12.5px;margin-top:8px}
+.tip{position:fixed;z-index:20;width:min(380px,calc(100vw - 24px));background:#0f171a;border:1px solid #33474f;border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;display:none;font-size:13.5px}
+.tip.on{display:block}
+.tip .th{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}
+.tip .th img{width:44px;height:44px;border-radius:7px}
+.tip .th b{font:700 16px "Chakra Petch"}
+.tip .th small{display:block;color:var(--mute);font-size:12px}
+.tip .th .c{font:700 15px "Chakra Petch";color:var(--gold)}
+.tip .sts{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tip .sts span{background:var(--panel2);border-radius:5px;padding:2px 6px;font-size:12.5px}
+.tip p{margin:0 0 6px}
+.tip .fl{color:var(--mute);font-style:italic}
+.tip .ac{background:#1d1a2e;border:1px solid #3b3260;border-radius:7px;padding:6px 8px}
+.tip .mt{color:var(--mute);font-size:12.5px;border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.tip .mt b{color:var(--ink);font-weight:600}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.shop{grid-column:1/-1}.shop .res{max-height:none}}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}.it{grid-template-columns:26px 36px minmax(0,1fr) auto}.it .bt{grid-column:3/-1;justify-content:flex-end}.it img{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.site{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);background:#081012}
+.site a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 2px}
+.site a:hover{color:var(--flex)}
+.site a.cur{color:var(--gold);font-weight:600}
+.site .brand{font:700 16px "Chakra Petch";margin-right:auto;display:flex;align-items:center;gap:8px}
+.site .brand img{width:24px;height:24px}
+</style></head><body>
+<div class="site"><a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a><a href="items.html">Item Codex</a><a href="voyagers.html">Voyager Codex</a><a href="builds.html" class="cur">Build Creator</a><a href="../#patch-notes">Patch Notes</a></div>
+<div class="top"><div><h1>Build Creator</h1><p class="sub">Pick a Voyager, start a new named build, add as many items as you like, and mark each one Starting buy, Core or Flex. Builds save in this browser as you go. Uses the live game's items and Voyagers.</p></div></div>
+<div class="wrap">
+<section class="pn" aria-label="Build">
+ <div class="vrow"><img id="vpor" alt=""><div><select id="vsel" aria-label="Voyager" style="width:100%"></select><div class="meta" id="vmeta"></div></div></div>
+ <p class="sub" style="margin:0 0 6px;font-weight:600">My builds for this Voyager</p><div class="chipsb" id="mine"></div>
+ <div class="row2"><input type="text" id="bname" placeholder="Name this build" aria-label="Build name"><select id="preset" aria-label="Copy a recommended build"><option value="">Copy a recommended build…</option></select></div>
+ <input type="text" id="btag" placeholder="How the build plays (one line)" aria-label="Build tagline">
+ <h2 style="margin-top:12px">Items <span class="sub" id="cnt" style="margin:0"></span></h2>
+ <div class="list" id="list"></div>
+ <div class="acts"><button id="copyTxt">Copy as text</button><button id="copyJson">Copy as game data</button><button id="dup">Duplicate</button><button id="clear">Clear items</button><button id="del">Delete build</button></div>
+ 
+ <textarea id="out" readonly aria-label="Export"></textarea>
+ <p class="note">Rows numbered 1 to 6 are your item slots. An item's active, or a consumable stack, uses the number key of its slot (1 to 6). Ward-slot items use key 7 and Forge Cores take no slot, so neither uses up a number. Items past the sixth slot are listed as later swaps. "Copy as game data" gives the champion_builds.tres format: the first Starting buy as start, then the Core and Flex lists.</p>
+</section>
+<section class="pn" aria-label="Totals">
+ <h2>Totals</h2>
+ <div class="big"><div><div class="num" id="tcost">0g</div><span id="tsplit"></span></div></div>
+ <div class="lvl"><label for="lv">Level</label><input type="range" id="lv" min="1" max="25" value="18"><b id="lvv" class="num">18</b></div>
+ <div class="tot" id="vstats"></div>
+ <p class="sub" style="margin:12px 0 4px;font-weight:600">From items (first 6 slots)</p>
+ <div class="tot" id="istats"></div>
+ <div id="warns"></div>
+</section>
+<section class="pn shop" aria-label="Item shop">
+ <h2>Add items <span class="sub" id="rc" style="margin:0"></span></h2>
+ <input type="search" id="q" placeholder="Search name, class, stat or effect" aria-label="Search items">
+ <div class="row2" style="margin-top:8px;margin-bottom:0"><select id="fc" aria-label="Class"><option value="">All classes</option></select><select id="fs" aria-label="Stat"><option value="">All stats</option></select><select id="ft" aria-label="Tier"><option value="">All tiers</option><option value="completed">Completed</option><option value="boots">Boots</option><option value="advanced">Advanced</option><option value="component">Components</option><option value="starter">Starters</option><option value="consumable">Consumables</option></select></div>
+ <div class="res" id="res"></div>
+</section>
+</div>
+<div class="tip" id="tip" role="tooltip"></div><div class="toast" id="toast" role="status"></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const IT=D.items,VO=D.voy,IC=D.icons,by={},vby={};IT.forEach(i=>by[i.id]=i);VO.forEach(v=>vby[v.id]=v);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SL={attack_damage:['KIN','k',0],attack_speed_pct:['Attack speed','k',1],armor_pen:['Kinetic pen %','k',1],flat_armor_pen:['Kinetic pen','k',0],lifesteal:['Lifesteal','k',1],crit_chance:['Crit chance','k',1],crit_damage:['Crit damage','k',1],ability_power:['NRG','e',0],energy_pen:['Energy pen %','e',1],flat_energy_pen:['Energy pen','e',0],spell_crit_chance:['Spell crit chance','e',1],spell_crit_damage:['Spell crit damage','e',1],spell_drain:['Spell drain','e',1],max_hp:['Health','d',0],max_hp_pct:['Max health %','d',1],armor:['Kinetic Resist','d',0],energy_resist:['Energy Resist','d',0],tenacity:['Tenacity','d',1],hp_regen:['Health regen/s','d',2],heal_shield_power:['Heal & shield power','s',1],mana_regen:['Mana regen/s','s',2],max_mana:['Mana','u',0],ability_haste:['Ability haste','u',0],move_speed:['Move speed','u',3]};
+const fmt=(v,m)=>m===1?Math.round(v*100)+'%':m===2?v.toFixed(1):m===3?v.toFixed(2):Math.round(v);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let MEM=[];try{MEM=JSON.parse(localStorage.getItem('bc-builds')||'[]').filter(b=>vby[b.v])}catch(e){}
+const persist=()=>{try{localStorage.setItem('bc-builds',JSON.stringify(MEM))}catch(e){}};
+const mineFor=v=>MEM.filter(b=>b.v===v);
+function newBuild(v,from){const n=mineFor(v).length+1;const b={uid:uid(),v,name:from?from.name:`${vby[v].n} build ${n}`,tag:from?from.tag:'',items:from?from.items:[]};MEM.push(b);persist();return b}
+let lastV='';try{lastV=localStorage.getItem('bc-last')||''}catch(e){}
+let st=MEM.find(b=>b.uid===lastV)||MEM[MEM.length-1]||newBuild(VO[0].id);
+const store=()=>{persist();try{localStorage.setItem('bc-last',st.uid)}catch(e){}};
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)};
+D.order.forEach(c=>{const L=VO.filter(v=>v.cls===c);if(!L.length)return;$('vsel').insertAdjacentHTML('beforeend',`<optgroup label="${c}">${L.map(v=>`<option value="${v.id}">${esc(v.n)}</option>`).join('')}</optgroup>`)});
+D.order.forEach(c=>$('fc').insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+Object.entries(SL).sort((a,b)=>a[1][0].localeCompare(b[1][0])).forEach(([k,l])=>$('fs').insertAdjacentHTML('beforeend',`<option value="${k}">${l[0]}</option>`));
+function voyager(){
+ const v=vby[st.v];$('vsel').value=v.id;$('vpor').src=v.por;$('vmeta').textContent=`${v.cls} · ${v.title} · ${v.prof} damage`;
+ $('preset').innerHTML='<option value="">Copy a recommended build…</option>'+v.bl.map((b,i)=>`<option value="${i}">${esc(b.name)}</option>`).join('');
+ if(!$('fc').dataset.touched)$('fc').value=v.cls;
+}
+function render(){
+ store();if(document.activeElement!==$('bname'))$('bname').value=st.name;
+ $('mine').innerHTML=mineFor(st.v).map(b=>`<button data-b="${b.uid}" class="${b.uid===st.uid?'on':''}">${esc(b.name||'Untitled')} · ${b.items.length}</button>`).join('')+'<button class="add" id="newb">+ New build</button>';$('btag').value=st.tag;
+ const L=st.items;
+ $('cnt').textContent=L.length?`${L.length} item${L.length>1?'s':''}`:'';
+ let sn=0;const SN=L.map(r=>by[r.id].noslot?0:++sn);const firstOver=SN.findIndex(n=>n===7);
+ $('list').innerHTML=L.length?L.map((r,i)=>{const it=by[r.id],n=SN[i];return `${i===firstOver?'<div class="over">Later swaps (no slot key)</div>':''}<div data-tip="${r.id}" class="it ${r.role==='Flex'?'flex':r.role==='Start'?'start':''}"><div class="slot">${it.ward?'<b>7</b>ward':it.id==='forge_core'?'<b>–</b>no slot':n&&n<=6?`<b>${n}</b>slot`:'·'}</div><img src="${IC[r.id]}" alt=""><div class="nm">${esc(it.n)}<small>${it.cost}g · ${esc(it.idn)}${it.act?` · <span class="keyh">Active on key ${n&&n<=6?n:'(needs a slot)'}, ${it.act}s</span>`:''}${it.t==='consumable'&&!it.noslot?` · <span class="keyh">Use with key ${n&&n<=6?n:'(needs a slot)'}${it.stack>1?`, stacks to ${it.stack}`:''}</span>`:''}</small></div><select aria-label="Role for ${esc(it.n)}" data-i="${i}"><option value="Start"${r.role==='Start'?' selected':''}>Starting buy</option><option${r.role==='Core'?' selected':''}>Core</option><option${r.role==='Flex'?' selected':''}>Flex</option></select><div class="bt"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<L.length-1?'':'disabled'}>↓</button><button data-rm="${i}" aria-label="Remove">✕</button></div></div>`}).join(''):'<div class="empty">No items yet. Add them from the shop, or load a recommended build.</div>';
+ const sum=k=>L.filter(r=>r.role===k).reduce((s,r)=>s+by[r.id].cost,0),start=sum('Start'),core=sum('Core'),flex=sum('Flex');
+ $('tcost').textContent=(start+core+flex).toLocaleString()+'g';$('tsplit').textContent=L.length?`Start ${start.toLocaleString()}g · Core ${core.toLocaleString()}g · Flex ${flex.toLocaleString()}g`:'Total cost';
+ const inSlots=L.filter((r,i)=>SN[i]&&SN[i]<=6);const tot={};inSlots.forEach(r=>Object.entries(by[r.id].s).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+ const ks=Object.keys(SL).filter(k=>tot[k]);
+ $('istats').innerHTML=ks.length?ks.map(k=>`<div class="tl ${SL[k][1]}"><span>${SL[k][0]}</span><b>+${fmt(tot[k],SL[k][2])}</b></div>`).join(''):'<div class="sub">Add items to see their stats.</div>';
+ const v=vby[st.v],lv=+$('lv').value,g=lv-1,b=v.b,m=1+(tot.max_hp_pct||0);
+ const rows=[['Health',Math.round((b.max_hp+b.hp_per_level*g+(tot.max_hp||0))*m),'d'],['Mana',Math.round(b.max_mana+b.mana_per_level*g+(tot.max_mana||0)),''],['KIN',Math.round(b.attack_damage+b.ad_per_level*g+(tot.attack_damage||0)),'k'],['NRG',Math.round(tot.ability_power||0),'e'],['Attack speed',(b.attack_speed*(1+(tot.attack_speed_pct||0))).toFixed(2),'k'],['Kinetic Resist',Math.round(b.armor+b.armor_per_level*g+(tot.armor||0)),'d'],['Energy Resist',Math.round(b.energy_resist+b.energy_resist_per_level*g+(tot.energy_resist||0)),'d'],['Move speed',(b.move_speed+b.move_speed_per_level*g+(tot.move_speed||0)).toFixed(2),'']];
+ $('vstats').innerHTML=rows.map(r=>`<div class="tl ${r[2]}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ const w=[],six=inSlots.map(r=>by[r.id]);
+ const dup=six.filter((x,i)=>x.u&&six.indexOf(x)!==i);if(dup.length)w.push(`Unique items held twice: ${[...new Set(dup.map(x=>x.n))].join(', ')}.`);
+ const grp={};six.forEach(x=>{if(x.ug){grp[x.ug]=(grp[x.ug]||0)+1}});Object.entries(grp).forEach(([g,n])=>{if(n>1)w.push(`${n} items from the ${g==='starless'?'Nebula-Touched':g} group in your slots; only one can be held.`)});
+ if(six.filter(x=>x.act).length>2)w.push('More than 2 items with an active in your slots; the shop caps actives at 2.');
+ $('warns').innerHTML=w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
+ $('lvv').textContent=lv;
+}
+function shop(){
+ const terms=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),c=$('fc').value,s=$('fs').value,t=$('ft').value;
+ const L=IT.filter(i=>{const hay=(i.n+' '+i.idn+' '+i.body.join(' ')+' '+i.cls.join(' ')+' '+i.st.map(x=>x.join(' ')).join(' ')+' '+i.t+' '+i.c).toLowerCase();return terms.every(w=>hay.includes(w))&&(!c||i.cls.includes(c))&&(!s||i.s[s])&&(!t||(t==='boots'?i.c==='boots':t==='completed'?i.t==='completed'&&i.c!=='boots':i.t===t))}).sort((a,b)=>(b.t==='completed')-(a.t==='completed')||b.cost-a.cost);
+ $('rc').textContent=`${L.length} items`;
+ $('res').innerHTML=L.map(i=>`<button class="si" data-add="${i.id}" data-tip="${i.id}"><img src="${IC[i.id]}" alt=""><span><b>${esc(i.n)}${i.new?'<span class="tag n">New</span>':''}${i.act?`<span class="tag">Active ${i.act}s</span>`:''}</b><small>${esc(i.st.map(x=>x[0]+' '+x[1]).join(', ')||i.idn)}</small></span><span class="c">${i.cost}g</span></button>`).join('')||'<div class="empty">No items match.</div>';
+}
+function exportText(){const v=vby[st.v];let k=0;const SN=st.items.map(r=>by[r.id].noslot?0:++k);return `${v.n} (${v.cls})${st.name?' · '+st.name:''}\n${st.tag?st.tag+'\n':''}`+st.items.map((r,i)=>`${by[r.id].ward?'W':SN[i]&&SN[i]<=6?SN[i]:'-'}. ${by[r.id].n} [${r.role==='Start'?'Starting buy':r.role}] ${by[r.id].cost}g`).join('\n')+`\nTotal ${st.items.reduce((s,r)=>s+by[r.id].cost,0)}g`}
+function exportJson(){const S=st.items.filter(r=>r.role==='Start');const o={name:st.name||'Custom build',tag:st.tag||'',...(S.length?{start:[S[0].id,'']}:{}),core:st.items.filter(r=>r.role==='Core').map(r=>[r.id,'']),flex:st.items.filter(r=>r.role==='Flex').map(r=>[r.id,''])};return `"${st.v}": [${JSON.stringify(o)}]`}
+async function copy(t,msg){$('out').value=t;try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){$('out').select();toast('Copy blocked: the text is selected below')}}
+$('vsel').addEventListener('change',e=>{const v=e.target.value;const m=mineFor(v);st=m[m.length-1]||newBuild(v);voyager();render();shop()});
+$('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='newb'){st=newBuild(st.v);render();$('bname').focus();$('bname').select();toast('New build started')}else{st=MEM.find(x=>x.uid===b.dataset.b)||st;render()}});
+$('preset').addEventListener('change',e=>{const b=vby[st.v].bl[+e.target.value];e.target.value='';if(!b)return;st=newBuild(st.v,{name:b.name+' (copy)',tag:b.tag,items:b.items.filter(x=>by[x[1]]).map(x=>({id:x[1],role:x[0]==='Flex'?'Flex':x[0]==='Start'?'Start':'Core'}))});render();toast(`Copied ${b.name} into a new build`)});
+$('bname').addEventListener('input',e=>{st.name=e.target.value;store();const c=$('mine').querySelector('.on');if(c)c.textContent=(st.name||'Untitled')+' · '+st.items.length});$('btag').addEventListener('input',e=>{st.tag=e.target.value;store()});
+$('list').addEventListener('change',e=>{if(e.target.dataset.i!=null){st.items[+e.target.dataset.i].role=e.target.value;render()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=st.items;
+ if(b.dataset.up){const i=+b.dataset.up;[L[i-1],L[i]]=[L[i],L[i-1]]}else if(b.dataset.dn){const i=+b.dataset.dn;[L[i+1],L[i]]=[L[i],L[i+1]]}else if(b.dataset.rm!=null)L.splice(+b.dataset.rm,1);render()});
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const it=by[b.dataset.add];st.items.push({id:it.id,role:it.t==='starter'||(it.t==='consumable'&&it.id!=='forge_core')?'Start':it.id==='forge_core'?'Flex':st.items.filter(r=>r.role==='Core').length<4&&it.t!=='component'?'Core':'Flex'});render();toast(`Added ${it.n}`)});
+['q'].forEach(id=>$(id).addEventListener('input',shop));['fs','ft'].forEach(id=>$(id).addEventListener('change',shop));$('fc').addEventListener('change',()=>{$('fc').dataset.touched=1;shop()});
+$('lv').addEventListener('input',render);
+$('copyTxt').addEventListener('click',()=>copy(exportText(),'Build copied as text'));
+$('copyJson').addEventListener('click',()=>copy(exportJson(),'Build copied as game data'));
+$('dup').addEventListener('click',()=>{st=newBuild(st.v,{name:st.name+' (copy)',tag:st.tag,items:JSON.parse(JSON.stringify(st.items))});render();toast('Duplicated')});
+$('del').addEventListener('click',()=>{const gone=st;MEM=MEM.filter(b=>b.uid!==gone.uid);const m=mineFor(gone.v);st=m[m.length-1]||newBuild(gone.v);render();toast(`Deleted ${gone.name||'build'}`)});
+$('clear').addEventListener('click',()=>{st.items=[];render()});
+
+const tip=$('tip');
+function tipHtml(id){const i=by[id];if(!i)return'';
+ const body=i.body.map(p=>/^Active\b/.test(p)?`<p class="ac"><b>Active.</b> ${esc(p.replace(/^Active( \(Z or X\))?:\s*/,'').replace(/^./,c=>c.toUpperCase()))}</p>`:`<p>${esc(p)}</p>`).join('');
+ const rec=i.r.length?`<div><b>Built from:</b> ${i.r.map(c=>esc(by[c]?.n||c)).join(' + ')}${(()=>{const p=i.r.reduce((s,c)=>s+(by[c]?.cost||0),0);return ` (+${i.cost-p}g to combine)`})()}</div>`:'';
+ const into=i.into.length?`<div><b>Builds into:</b> ${i.into.map(c=>esc(by[c]?.n||c)).join(', ')}</div>`:'';
+ const tags=[i.t,i.u?'Unique':'',i.ward?'Ward slot':'',i.new?'New this update':'',i.stack>1?`Stacks to ${i.stack}`:''].filter(Boolean).join(' · ');
+ return `<div class="th"><img src="${IC[id]}" alt=""><div><b>${esc(i.n)}</b><small>${esc(i.idn)}</small><small>${esc(tags)}</small></div><span class="c">${i.buy?i.cost+'g':'Quest'}</span></div>${i.st.length?`<div class="sts">${i.st.map(s=>`<span>${esc(s[0]+' '+s[1])}</span>`).join('')}</div>`:''}${i.fl?`<p class="fl">${esc(i.fl)}</p>`:''}${body}<div class="mt">${rec}${into}${i.cls.length?`<div><b>Suited for:</b> ${esc(i.cls.join(', '))}</div>`:''}${i.chg?`<div><b>Changed this update:</b> ${esc(i.chg.join('; '))}</div>`:''}</div>`}
+function place(x,y){const r=tip.getBoundingClientRect(),W=innerWidth,H=innerHeight;let l=x+16,t=y+12;if(l+r.width>W-8)l=Math.max(8,x-r.width-16);if(t+r.height>H-8)t=Math.max(8,H-r.height-8);tip.style.left=l+'px';tip.style.top=t+'px'}
+let cur=null;
+document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');if(!el){tip.classList.remove('on');cur=null;return}if(el.dataset.tip!==cur){cur=el.dataset.tip;tip.innerHTML=tipHtml(cur)}tip.classList.add('on');place(e.clientX,e.clientY)});
+document.addEventListener('mousemove',e=>{if(tip.classList.contains('on'))place(e.clientX,e.clientY)});
+document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(!el){tip.classList.remove('on');return}cur=el.dataset.tip;tip.innerHTML=tipHtml(cur);tip.classList.add('on');const r=el.getBoundingClientRect();place(r.right-20,r.top)});
+document.addEventListener('scroll',()=>tip.classList.remove('on'),true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tip.classList.remove('on')});
+voyager();
+render();shop();
+}
+</script></body></html>

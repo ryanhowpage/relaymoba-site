@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item Codex</title>
+<link rel="icon" href="../assets/mark.png"><meta name="description" content="Item Codex for Ryan's Relay, read straight from the live game data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*BASECSS*/</style></head><body>
+<div class="site"><a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a><a href="items.html" class="cur">Item Codex</a><a href="voyagers.html">Voyager Codex</a><a href="builds.html">Build Creator</a><a href="../#patch-notes">Patch Notes</a></div>
+<header class="band"><div class="wrap">
+<h1>Every item in the shop</h1>
+<p class="lede" id="lede">Full item list for the live game, with stats, cost, build path and actives, read straight from the game's item data.</p>
+<div class="figs" id="figs"></div>
+<div class="mosaic" id="mosaic"></div>
+<div class="legend"><span><i style="background:var(--new)"></i>New this update</span><span><i style="background:var(--chg)"></i>Changed this update</span><span><i style="background:#3a4a50"></i>Unchanged</span><span>Click an icon to jump to its card.</span></div>
+</div></header>
+<nav><div class="wrap"><div class="links" id="links"></div><input type="search" id="q" placeholder="Search name, class, stat or effect" aria-label="Search items"><select id="fc" aria-label="Filter by class"><option value="">All classes</option></select><select id="fs" aria-label="Filter by stat"><option value="">All stats</option></select><button class="tg" id="onlyNew" aria-pressed="false">New only</button><span class="cnt" id="cnt"></span></div></nav>
+<main class="band" style="padding-top:0"><div class="wrap" id="shelves"></div><p class="empty" id="empty">No items match that search.</p></main>
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const I=D.items, IC=D.icons, by={};I.forEach(x=>by[x.id]=x);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=[
+ ['starter','Starters','Opening buys for each role, including the ward-slot items.'],
+ ['consumable','Consumables','Stackable one-use items. No stats while held.'],
+ ['component','Components','Basic parts that build into everything else.'],
+ ['advanced','Advanced items','Mid-tier parts that build into completed items.'],
+ ['boots','Boots','Completed movement items. One pair per Voyager.'],
+ ['nebula','Nebula-Touched','Starless items: hit from the fog for a bonus. One per Voyager.'],
+ ['kinetic','Completed: Kinetic','Attack damage, attack speed, crits and kinetic pen.'],
+ ['fighter','Completed: Fighter','Kinetic damage mixed with health or resists.'],
+ ['energy','Completed: Energy','NRG, energy pen, spell crits and spell drain.'],
+ ['defense','Completed: Defense','Health, resists and tank utility.'],
+ ['support','Completed: Support','Heal and shield power, auras and ally buffs.']];
+const sorted=k=>I.filter(x=>x.c===k).sort((a,b)=>(b.new-a.new)||a.cost-b.cost||a.n.localeCompare(b.n));
+const nNew=I.filter(x=>x.new).length,nChg=I.filter(x=>x.chg).length,nAct=I.filter(x=>x.act).length,nComp=I.filter(x=>x.t==='completed').length;
+document.getElementById('lede').textContent=`The shop has ${I.length} items${D.cmp?`: ${nNew} new and ${nChg} changed this update`:''}. Each card gives the full description, stats, cost, build path and active, read straight from the live game data.`;
+document.getElementById('figs').innerHTML=[[I.length,'items',''],...(D.cmp?[[nNew,'new this update','new'],[nChg,'changed this update','chg']]:[]),[nComp,'completed items',''],[nAct,'with an active',''],[D.forge.opts.length,'Forge Core stats','']].map(f=>`<div class="fig ${f[2]}"><div class="fig-n">${f[0]}</div><div class="fig-l">${f[1]}</div></div>`).join('');
+const tile=x=>`<a class="tile ${x.new?'n':x.chg?'c':''}" href="#i-${esc(x.id)}" title="${esc(x.n)}${x.new?' (new)':x.chg?' (changed)':''}"><img src="${IC[x.id]}" alt="${esc(x.n)}"></a>`;
+document.getElementById('mosaic').innerHTML=SH.map(([k,t])=>{const L=sorted(k);const nn=L.filter(x=>x.new).length;return `<div class="mrow"><b>${esc(t.replace('Completed: ',''))}<small>${L.length} items${nn?`, ${nn} new`:''}</small></b><div class="tiles">${L.map(tile).join('')}</div></div>`}).join('');
+document.getElementById('links').innerHTML=SH.map(([k,t])=>`<a href="#s-${k}">${esc(t.replace('Completed: ',''))}<span>${sorted(k).length}</span></a>`).join('')+'<a href="#s-forge">Forge Core options</a>';
+const chip=(id,cls='')=>{const x=by[id];return x?`<a class="chip ${cls}" href="#i-${esc(id)}"><img src="${IC[id]}" alt="">${esc(x.n)} <em>${x.buy?x.cost+'g':'quest'}</em></a>`:esc(id)};
+function path(x){
+ if(!x.r.length)return '';
+ const parts=x.r.reduce((s,id)=>s+(by[id]?by[id].cost:0),0), fee=x.cost-parts;
+ const lv2=x.r.filter((id,i,a)=>a.indexOf(id)===i&&by[id]&&by[id].r.length).map(id=>`<div class="lv2"><span class="lbl">${esc(by[id].n)}:</span>${by[id].r.map(c=>chip(c,'sub')).join('<span class="plus">+</span>')}</div>`).join('');
+ return `<div><div class="lbl">Build path (components + ${fee}g to combine)</div><div class="tree"><div class="chips">${x.r.map(id=>chip(id)).join('<span class="plus">+</span>')}<span class="plus">→</span><strong>${esc(x.n)}</strong></div>${lv2}</div></div>`;
+}
+function card(x){
+ const tags=[];
+ if(x.new)tags.push('<span class="tag new">NEW</span>');
+ if(x.chg)tags.push('<span class="tag chg">Changed</span>');
+ if(x.act)tags.push(`<span class="tag act">Active · ${x.act.cd}s</span>`);
+ if(x.u)tags.push('<span class="tag">Unique</span>');
+ if(x.ug==='stasis')tags.push('<span class="tag">Stasis group</span>');
+ if(x.ward)tags.push('<span class="tag">Ward slot</span>');
+ if(!x.buy)tags.push('<span class="tag">Quest reward</span>');
+ if(x.t==='consumable'&&x.stack>1)tags.push(`<span class="tag">Stacks to ${x.stack}</span>`);
+ const body=x.body.filter(p=>!/^Advanced item: builds into/.test(p)).map(p=>/^Active\b/.test(p)?`<p class="actv"><strong>Active.</strong> ${esc(p.replace(/^Active( \(Z or X\))?:\s*/,'').replace(/^./,c=>c.toUpperCase()))}${x.act&&!/cooldown/.test(p)?` ${x.act.cd} s cooldown.`:''}</p>`:`<p>${esc(p)}</p>`).join('');
+ const actExtra=x.act&&!x.body.some(p=>/^Active\b/.test(p))?`<p class="actv"><strong>Active (Z or X).</strong> ${x.act.cd} s cooldown; details in the description above.</p>`:'';
+ const into=x.into.length?`<div><div class="lbl">Builds into</div><div class="chips">${x.into.map(id=>chip(id)).join('')}</div></div>`:'';
+ const up=x.up&&by[x.up]?`<div><div class="lbl">Upgrades into (quest)</div><div class="chips">${chip(x.up)}</div></div>`:'';
+ const bp=path(x)+into+up;
+ const st=x.st.map(s=>`<span class="st ${s[2]}"><b>${esc(s[0])}</b>${esc(s[1])}</span>`).join('');
+ return `<article class="card ${x.new?'isnew':x.chg?'ischg':''}" id="i-${esc(x.id)}" data-new="${x.new?1:0}" data-cls="${esc(x.cls.join('|'))}" data-st="${esc(x.st.map(s=>s[1]).join('|'))}" data-q="${esc((x.n+' '+x.idn+' '+x.body.join(' ')+' '+x.st.map(s=>s.join(' ')).join(' ')+' '+x.eff.replace(/_/g,' ')+' '+x.cls.join(' ')+' '+x.voy.join(' ')+' '+x.t+' '+x.c).toLowerCase())}">
+ <div class="hd"><img src="${IC[x.id]}" alt=""><div><h3>${esc(x.n)}</h3><div class="idn">${esc(x.idn)}</div><div class="tags">${tags.join('')}</div></div><div class="cost">${!x.buy?'Quest':x.cost?x.cost+'g':'Free'}<small>${esc(x.t)}</small></div></div>
+ ${st?`<div class="stats">${st}</div>`:''}
+ ${x.fl?`<p class="fl">${esc(x.fl)}</p>`:''}
+ <div class="body">${body}${actExtra}</div>
+ ${x.cls.length?`<div class="suit"><span class="lbl">Suited for${x.clsrc==='builds'?'':x.clsrc==='any'?' (utility for every class)':x.clsrc==='parts'?' (via what it builds into)':' (by its stats)'}:</span>${x.cls.map(c=>`<span class="cl">${esc(c)}</span>`).join('')}</div>`:''}
+ ${x.voy.length?`<div class="voy">In the recommended builds of ${x.voy.length} Voyager${x.voy.length>1?'s':''}: ${esc(x.voy.join(', '))}</div>`:''}
+ ${x.chg?`<div class="chgl"><strong>Changed this update:</strong> ${esc(x.chg.join('; '))}</div>`:''}
+ ${bp?`<div class="bp">${bp}</div>`:''}
+ </article>`;
+}
+const F=D.forge;
+const forge=`<section id="s-forge"><h2>Forge Core options</h2><p class="sd">What a Forge Core can roll once you hold ${F.completed_needed} completed items.</p><div class="forge"><div><p>A Forge Core costs ${F.base_price}g, plus ${F.price_step}g for each one you have bought. Each purchase offers two random stats from this list; you keep one for the rest of the match. Each stat can be taken up to ${F.max_per_stat} times.</p><p>There is a ${Math.round(F.overcharge_chance*100)}% chance an offer is overcharged, giving ${F.overcharge_mult}× the listed value.</p></div><div style="overflow-x:auto"><table><thead><tr><th>Option</th><th>Stat per pick</th></tr></thead><tbody>${F.opts.map(o=>`<tr><td><strong>${esc(o[0])}</strong></td><td>${esc(o[1])}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+document.getElementById('shelves').innerHTML=SH.map(([k,t,d])=>{const L=sorted(k),nn=L.filter(x=>x.new).length;return `<section id="s-${k}"><h2>${esc(t)}</h2><p class="sd">${L.length} items${nn?`, ${nn} new`:''}. ${esc(d)}</p><div class="grid">${L.map(card).join('')}</div></section>`+(k==='consumable'?forge:'')}).join('');
+document.getElementById('foot').textContent=`${D.src}. Updated automatically when the game updates. Stat names follow the in-game shop text (KIN = Kinetic, NRG = Energy). Completed items are grouped by their main stats; the shop itself does not split them this way.`;
+const q=document.getElementById('q'),nb=document.getElementById('onlyNew'),fc=document.getElementById('fc'),fs=document.getElementById('fs');
+['Tank','Engage','Warden','Fighter','Assassin','Marksman','Mage','Enchanter'].forEach(c=>fc.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+const SO=[];I.forEach(x=>x.st.forEach(s=>{if(!SO.includes(s[1]))SO.push(s[1])}));SO.sort((a,b)=>a.localeCompare(b)).forEach(s=>fs.insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
+function filt(){const terms=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),on=nb.getAttribute('aria-pressed')==='true',c=fc.value,st=fs.value;let any=0;
+ document.querySelectorAll('section[id^="s-"]').forEach(sec=>{let n=0;sec.querySelectorAll('.card').forEach(el=>{const ok=terms.every(w=>el.dataset.q.includes(w))&&(!on||el.dataset.new==='1')&&(!c||el.dataset.cls.split('|').includes(c))&&(!st||el.dataset.st.split('|').includes(st));el.classList.toggle('hide',!ok);if(ok)n++});if(sec.id!=='s-forge')sec.classList.toggle('hide',n===0);else sec.classList.toggle('hide',!!(terms.length||on||c||st));any+=n});
+ document.getElementById('cnt').textContent=(terms.length||on||c||st)?`${any} of ${I.length} items`:'';
+ document.getElementById('empty').style.display=any?'none':'block'}
+q.addEventListener('input',filt);fc.addEventListener('change',filt);fs.addEventListener('change',filt);nb.addEventListener('click',()=>{nb.setAttribute('aria-pressed',nb.getAttribute('aria-pressed')==='true'?'false':'true');filt()});
+}
+</script><script>{const d=JSON.parse(document.getElementById("data").textContent);if(!d.cmp){document.body.classList.add("nocmp");document.querySelectorAll(".legend").forEach(e=>e.style.display="none")}}</script></body></html>

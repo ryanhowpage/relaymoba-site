@@ -2,7 +2,7 @@ name: Update site from the game's main branch
 
 # Hourly: refreshes patch notes, and when main has new commits, rebuilds the
 # Voyager list (kit text from the game itself, via Godot) plus portraits and
-# ability icons. Only main (LIVE) content is used.
+# ability icons, and the Item Codex, Voyager Codex and Build Creator pages. Only main (LIVE) content is used.
 
 on:
   schedule:
@@ -88,12 +88,16 @@ jobs:
           ~/godot/godot --headless --path game --import > /dev/null 2>&1 || true
           ~/godot/godot --headless --path game res://zz/dump.tscn
           test -s /tmp/kits.json
+          cp tools/codex/codex_dump.gd tools/codex/codex_dump.tscn game/zz/
+          ~/godot/godot --headless --path game res://zz/codex_dump.tscn
+          test -s /tmp/codex_kits.json
 
-      - name: Rebuild voyagers.json and art
+      - name: Rebuild voyagers.json, art and the codex pages
         if: steps.main.outputs.changed == 'true'
         run: |
           pip install --quiet pillow
           python tools/build_voyagers.py game /tmp/kits.json
+          python tools/codex/build_codex.py game /tmp/codex_kits.json
           echo "${{ steps.main.outputs.sha }}" > .game-main-sha
           rm -rf game
 

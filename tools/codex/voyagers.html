@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voyager Codex</title>
+<link rel="icon" href="../assets/mark.png"><meta name="description" content="Voyager Codex for Ryan's Relay, read straight from the live game data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*BASECSS*/
+/* Voyager codex: same catalogue system as the item codex, one wide dossier card per Voyager, tinted by the Voyager's own colour */
+.grid.v{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))}
+.card.vc{border-top:3px solid var(--tint)}
+.vh{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start}
+.vh img{width:88px;height:88px;border-radius:12px;border:2px solid var(--tint);object-fit:cover;background:var(--panel2)}
+.vh h3{font-size:24px;margin:0;line-height:1.1}
+.ttl{color:var(--mute);font-size:14px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:4px 12px;font-size:13px;background:var(--panel2);border-radius:8px;padding:8px 10px}
+.sgrid div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}
+.sgrid span{color:var(--mute)}
+.sgrid b{font-weight:600;text-align:right;white-space:nowrap}
+.ab{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.ab img,.ab .ph{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
+.ab .k{display:inline-block;min-width:22px;text-align:center;font:700 12px "Chakra Petch";background:var(--tint);color:#0b1214;border-radius:4px;padding:1px 5px;margin-right:6px}
+.ab h4{margin:0;font:600 15px Inter}
+.ab p{margin:3px 0 0;font-size:13.5px}
+.ab .meta{color:var(--mute);font-size:12.5px;margin-top:3px}
+.ab .alt{margin-top:6px;padding:6px 8px;border-left:2px solid var(--tint);background:var(--panel2);border-radius:0 6px 6px 0;font-size:13px}
+.sub{font:600 13px Inter;color:var(--mute);margin:4px 0 0}
+.tal{display:grid;gap:4px;font-size:13px}
+.tal .row{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.tal .lv{font:700 13px "Chakra Petch";color:var(--tint);padding-top:5px}
+.tal .op{background:var(--panel2);border-radius:6px;padding:5px 8px}
+.tal .op b{display:block;font-weight:600}
+.bld{background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:13px}
+.bld h5{margin:0;font:600 14px Inter}
+.bld .tg2{color:var(--mute);font-size:12.5px;margin:1px 0 6px}
+.bi{display:inline-flex;align-items:center;gap:5px;margin:0 6px 5px 0;padding:2px 7px 2px 2px;border-radius:6px;background:var(--panel);font-size:12.5px;white-space:nowrap}
+.bi img{width:24px;height:24px;border-radius:4px}
+.bi i{font-style:normal;color:var(--mute);font-size:11px}
+details{font-size:13.5px}
+details summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:28px}
+details p{margin:6px 0}
+.ptile{position:relative;width:46px;height:46px;border-radius:9px;overflow:hidden;border:2px solid var(--line);display:block;opacity:.45;filter:saturate(.4)}
+.ptile img{width:100%;height:100%;display:block;object-fit:cover}
+.ptile.n{opacity:1;filter:none;border-color:var(--new)}
+.ptile.c{opacity:1;filter:none;border-color:var(--chg)}
+.ptile:hover,.ptile:focus-visible{opacity:1;filter:none;outline:2px solid var(--ink)}
+@media(max-width:600px){.tal .row{grid-template-columns:1fr}.tal .lv{padding:0}.vh{grid-template-columns:64px minmax(0,1fr)}.vh img{width:64px;height:64px}}
+@media print{details>*{display:block}}
+</style></head><body>
+<div class="site"><a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a><a href="items.html">Item Codex</a><a href="voyagers.html" class="cur">Voyager Codex</a><a href="builds.html">Build Creator</a><a href="../#patch-notes">Patch Notes</a></div>
+<header class="band"><div class="wrap">
+<h1>Every Voyager</h1>
+<p class="lede" id="lede"></p>
+<div class="figs" id="figs"></div>
+<div class="mosaic" id="mosaic"></div>
+<div class="legend"><span><i style="background:var(--new)"></i>New this update</span><span><i style="background:var(--chg)"></i>Changed this update</span><span>Click a portrait to jump to its dossier.</span></div>
+</div></header>
+<nav><div class="wrap"><div class="links" id="links"></div><input type="search" id="q" placeholder="Search name, class, ability, stat or item" aria-label="Search Voyagers"><select id="fc" aria-label="Filter by class"><option value="">All classes</option></select><select id="ff" aria-label="Filter by faction"><option value="">All factions</option></select><select id="fd" aria-label="Filter by damage"><option value="">Any damage</option><option>Kinetic</option><option>Energy</option><option>Mixed</option></select><button class="tg" id="onlyNew" aria-pressed="false">New only</button><span class="cnt" id="cnt"></span></div></nav>
+<main class="band" style="padding-top:0"><div class="wrap" id="shelves"></div><p class="empty" id="empty">No Voyagers match that search.</p></main>
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const V=D.v, II=D.ii;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CD={Tank:'Front line that soaks damage and holds space.',Engage:'Starts fights with dives, pulls and hard crowd control.',Warden:'Protects allies with peel, shields and catches.',Fighter:'Durable melee damage that wins extended trades.',Assassin:'Burst and mobility to pick off key targets.',Marksman:'Ranged basic-attack damage that grows with items.',Mage:'Energy ability damage from range.',Enchanter:'Heals, shields and buffs for the team.'};
+const classes=D.order.filter(c=>V.some(v=>v.cls===c));
+const nNew=V.filter(v=>v.new).length,nChg=V.filter(v=>v.chg).length;
+document.getElementById('lede').textContent=`${V.length} Voyagers are playable${D.cmp?`: ${nNew} new and ${nChg} changed this update`:''}. Each dossier has the base stats, passive and every ability with its numbers at each rank, talents, recommended builds and lore, taken from the live game data. Ability text is the same text the game shows in its tooltips.`;
+document.getElementById('figs').innerHTML=[[V.length,'Voyagers',''],...(D.cmp?[[nNew,'new this update','new'],[nChg,'changed this update','chg']]:[]),[classes.length,'classes',''],[V.reduce((s,v)=>s+v.bl.length,0),'recommended builds','']].map(f=>`<div class="fig ${f[2]}"><div class="fig-n">${f[0]}</div><div class="fig-l">${f[1]}</div></div>`).join('');
+const inC=c=>V.filter(v=>v.cls===c).sort((a,b)=>(b.new-a.new)||a.n.localeCompare(b.n));
+document.getElementById('mosaic').innerHTML=classes.map(c=>{const L=inC(c),nn=L.filter(v=>v.new).length;return `<div class="mrow"><b>${c}<small>${L.length} Voyagers${nn?`, ${nn} new`:''}</small></b><div class="tiles">${L.map(v=>`<a class="ptile ${v.new?'n':v.chg?'c':''}" href="#v-${esc(v.id)}" title="${esc(v.n)}${v.new?' (new)':''}"><img src="${v.por||''}" alt="${esc(v.n)}"></a>`).join('')}</div></div>`}).join('');
+document.getElementById('links').innerHTML=classes.map(c=>`<a href="#s-${c}">${c}<span>${inC(c).length}</span></a>`).join('');
+const fc=document.getElementById('fc'),ff=document.getElementById('ff');
+classes.forEach(c=>fc.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+[...new Set(V.map(v=>v.fac))].sort().forEach(f=>ff.insertAdjacentHTML('beforeend',`<option>${esc(f)}</option>`));
+function ability(a){
+ const alt=a.alt?`<div class="alt"><b>${esc(a.alt.name)}</b> (alternate form): ${esc(a.alt.text)} <span class="meta">Mana ${esc(a.alt.mana)} · Cooldown ${esc(a.alt.cd)} s</span></div>`:'';
+ return `<div class="ab">${a.icon?`<img src="${a.icon}" alt="">`:'<div class="ph"></div>'}<div><h4><span class="k">${esc(a.key)}</span>${esc(a.name)}${a.key==='R'?' <span class="tag">Ultimate</span>':''}</h4><p>${esc(a.text)}</p><div class="meta">Mana ${esc(a.mana)} · Cooldown ${esc(a.cd)} s${a.dtype?` · ${esc(a.dtype)} damage`:''}</div>${alt}</div></div>`;
+}
+function card(v){
+ const tags=[];
+ if(v.new)tags.push('<span class="tag new">NEW</span>');
+ if(v.chg)tags.push('<span class="tag chg">Changed</span>');
+ tags.push(`<span class="tag">${esc(v.cls)}</span>`,`<span class="tag">${esc(v.fac)}</span>`,`<span class="tag">${esc(v.prof)} damage</span>`);
+ if(v.role)tags.push(`<span class="tag">${esc(v.role)}</span>`);
+ if(v.pet)tags.push(`<span class="tag">Pet: ${esc(v.pet)}</span>`);
+ const pas=v.pas?`<div class="ab">${v.pas.icon?`<img src="${v.pas.icon}" alt="">`:'<div class="ph"></div>'}<div><h4><span class="k">P</span>${esc(v.pas.name)}</h4><p>${esc(v.pas.text)}</p>${v.pas.dmg||v.pas.cd?`<div class="meta">${esc(v.pas.dmg||'')}${v.pas.dmg&&v.pas.cd?' · ':''}${v.pas.cd?'Cooldown '+esc(v.pas.cd)+' s':''}</div>`:''}</div></div>`:'';
+ const tal=v.tal.length?`<p class="sub">Talents</p><div class="tal">${v.tal.map(t=>`<div class="row"><div class="lv">Lv ${t.lvl}</div>${t.opts.map(o=>`<div class="op"><b>${esc(o[0])}</b>${esc(o[1])}</div>`).join('')}</div>`).join('')}</div>`:'';
+ const bl=v.bl.length?`<p class="sub">Recommended builds</p>${v.bl.map(b=>`<div class="bld"><h5>${esc(b.name)}</h5><div class="tg2">${esc(b.tag)}</div>${b.items.map(i=>`<span class="bi" title="${esc(i[3])}">${II[i[1]]?`<img src="${II[i[1]]}" alt="">`:''}${esc(i[2])} <i>${esc(i[0])}</i></span>`).join('')}${b.relic?`<span class="bi" title="${esc(b.relic[1])}">&nbsp;${esc(b.relic[0])} <i>Relic</i></span>`:''}</div>`).join('')}`:'';
+ const lore=`<details><summary>Lore and backstory</summary><p><i>${esc(v.lore)}</i></p>${String(v.back||'').split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</details>`;
+ const q=[v.n,v.cls,v.fac,v.title,v.prof,v.role,v.desc,v.pas?.name,v.pas?.text,...v.ab.map(a=>a.name+' '+a.text),...v.tal.flatMap(t=>t.opts.flat()),...v.bl.flatMap(b=>b.items.map(i=>i[2])),...v.st.map(s=>s.join(' '))].join(' ').toLowerCase();
+ return `<article class="card vc" id="v-${esc(v.id)}" style="--tint:${esc(v.col)}" data-new="${v.new?1:0}" data-cls="${esc(v.cls)}" data-fac="${esc(v.fac)}" data-dmg="${esc(v.prof)}" data-q="${esc(q)}">
+ <div class="vh"><img src="${v.por||''}" alt="${esc(v.n)} portrait"><div><h3>${esc(v.n)}</h3><div class="ttl">${esc(v.title)}</div><div class="tags">${tags.join('')}</div></div></div>
+ <p style="margin:0">${esc(v.desc)}</p>
+ <div class="sgrid">${v.st.map(s=>`<div><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}</div>
+ <div>${pas}${v.ab.map(ability).join('')}</div>
+ ${tal}${bl}
+ ${v.chg?`<div class="chgl"><strong>Changed this update:</strong> ${esc(v.chg.join('; '))}</div>`:''}
+ ${lore}
+ </article>`;
+}
+document.getElementById('shelves').innerHTML=classes.map(c=>{const L=inC(c),nn=L.filter(v=>v.new).length;return `<section id="s-${c}"><h2>${c}</h2><p class="sd">${L.length} Voyagers${nn?`, ${nn} new`:''}. ${CD[c]||''}</p><div class="grid v">${L.map(card).join('')}</div></section>`}).join('');
+document.getElementById('foot').textContent=`${D.src}. Updated automatically when the game updates. Abilities list values for each rank, separated by slashes. Damage type follows the game's own rule: Energy when most damaging abilities deal energy damage.`;
+if(location.hash==='#print')document.querySelectorAll('details').forEach(d=>d.open=true);
+const q=document.getElementById('q'),nb=document.getElementById('onlyNew'),fd=document.getElementById('fd');
+function filt(){const terms=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),on=nb.getAttribute('aria-pressed')==='true';let any=0;const act=terms.length||on||fc.value||ff.value||fd.value;
+ document.querySelectorAll('section[id^="s-"]').forEach(sec=>{let n=0;sec.querySelectorAll('.card').forEach(el=>{const ok=terms.every(w=>el.dataset.q.includes(w))&&(!on||el.dataset.new==='1')&&(!fc.value||el.dataset.cls===fc.value)&&(!ff.value||el.dataset.fac===ff.value)&&(!fd.value||el.dataset.dmg===fd.value);el.classList.toggle('hide',!ok);if(ok)n++});sec.classList.toggle('hide',n===0);any+=n});
+ document.getElementById('cnt').textContent=act?`${any} of ${V.length} Voyagers`:'';
+ document.getElementById('empty').style.display=any?'none':'block'}
+[q].forEach(e=>e.addEventListener('input',filt));[fc,ff,fd].forEach(e=>e.addEventListener('change',filt));nb.addEventListener('click',()=>{nb.setAttribute('aria-pressed',nb.getAttribute('aria-pressed')==='true'?'false':'true');filt()});
+}
+</script><script>{const d=JSON.parse(document.getElementById("data").textContent);if(!d.cmp){document.body.classList.add("nocmp");document.querySelectorAll(".legend").forEach(e=>e.style.display="none")}}</script></body></html>
