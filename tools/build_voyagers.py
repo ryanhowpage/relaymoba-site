@@ -57,14 +57,13 @@ for c in sorted(kits, key=lambda c: s(c.get("name")).lower()):
     kit = []
     p = c.get("passive") or {}
     if p:
-        kit.append({"k": "P", "n": s(p.get("name")), "t": "Passive", "cd": "–", "m": "–", "x": s(p.get("description"))})
+        kit.append({"k": "P", "n": s(p.get("name")), "t": "Passive"})
     order = {"Q": 0, "W": 1, "E": 2, "R": 3}
     for a in sorted(c.get("abilities", []), key=lambda a: order.get(s(a.get("key")).upper(), 9)):
         k = s(a.get("key")).upper()
         kind = s(a.get("kind"))
-        mana = s(a.get("mana")) or "–"
-        kit.append({"k": k, "n": s(a.get("name")), "t": KIND.get(kind, kind.replace("_", " ").capitalize()),
-                    "cd": s(a.get("cooldown")) or "–", "m": "–" if mana in ("0", "") else mana, "x": s(a.get("effect"))})
+        # The homepage shows names and types only; numbers live in the Voyager Codex.
+        kit.append({"k": k, "n": s(a.get("name")), "t": KIND.get(kind, kind.replace("_", " ").capitalize())})
     roster.append({"id": vid, "name": s(c.get("name")), "cls": cls_name(c.get("class")), "title": s(c.get("title")),
                    "faction": s(c.get("faction")), "desc": s(c.get("description")), "lore": s(c.get("lore")), "kit": kit})
     save_png(os.path.join(GAME, "art/portraits", vid + ".png"), os.path.join(OUT, vid + "-portrait.png"), 128)

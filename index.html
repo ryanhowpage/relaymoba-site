@@ -111,6 +111,9 @@ nav .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10
 .kit .key.p{background:var(--gold)}
 .kit .meta{font-size:13px;color:var(--dim);white-space:nowrap}
 .kit p{font-size:14.5px;color:var(--body);margin-top:3px}
+.kit li{align-items:center}
+.kit li.more{display:block;padding-top:4px}
+.kit li.more a{color:var(--cyan);font-size:14.5px}
 /* coming soon */
 #coming-soon{background:radial-gradient(ellipse 60% 60% at 80% 0%,rgba(79,195,247,.12),transparent 70%),var(--bg)}
 .soonhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
@@ -247,6 +250,7 @@ footer .brand{font-size:17px;color:var(--ink)}
   tabs.forEach(b=>b.addEventListener('click',()=>{show(b);try{history.replaceState(null,'','#'+b.id)}catch(e){}}));
   function fromHash(){const t=tabs.find(b=>'#'+b.id===location.hash);if(t)show(t,true)}
   window.addEventListener('hashchange',fromHash);fromHash();
+  document.addEventListener('click',e=>{const l=e.target.closest('[data-cxv]');if(!l)return;e.preventDefault();const t=document.getElementById('codex-voyagers');show(t,true);fr.src='codex/voyagers.html#v-'+l.dataset.cxv;try{history.replaceState(null,'','#codex-voyagers')}catch(x){}});
 }
 </script>
 
@@ -328,8 +332,8 @@ function renderGrid(){
 function show(id,scroll){
   const v=V.find(x=>x.id===id);if(!v)return;cur=id;
   for(const c of grid.querySelectorAll('.card'))c.setAttribute('aria-current',c.dataset.id===id);
-  const kit=v.kit.map(a=>{const k=esc(a.k);const meta=a.k==='P'?'':` <span class="meta">${a.cd!=='–'?esc(a.cd)+' s':''}${a.m&&a.m!=='–'?' · '+esc(a.m)+' mana':''}</span>`;
-    return `<li><img src="assets/v/${esc(v.id)}-${k}.png" alt=""><div><div class="kn"><span class="key ${a.k==='R'?'r':a.k==='P'?'p':''}">${a.k==='P'?'Passive':k}</span><b>${esc(a.n)}</b>${meta}</div><p>${esc(a.x)}</p></div></li>`}).join('');
+  const kit=v.kit.map(a=>{const k=esc(a.k);const meta=a.k==='P'||!a.t||a.t===a.n?'':` <span class="meta">${esc(a.t)}</span>`;
+    return `<li><img src="assets/v/${esc(v.id)}-${k}.png" alt=""><div><div class="kn"><span class="key ${a.k==='R'?'r':a.k==='P'?'p':''}">${a.k==='P'?'Passive':k==='R'?'R · Ultimate':k}</span><b>${esc(a.n)}</b>${meta}</div></div></li>`}).join('')+`<li class="more"><a href="#codex-voyagers" data-cxv="${esc(v.id)}">See ${esc(v.name)}'s full kit, numbers and talents in the Voyager Codex</a></li>`;
   dos.innerHTML=`<div class="dhead"><img src="assets/v/${esc(v.id)}-m.webp" alt="${esc(v.name)}" onerror="this.onerror=null;this.src='assets/v/${esc(v.id)}-portrait.png';this.classList.add('pt')"><div><h3>${esc(v.name)}</h3><p class="sub">${esc(tc(v.title))}</p><div class="pills"><span>${esc(v.cls)}</span><span>${esc(v.faction)}</span></div><p class="lore">${esc(v.lore)}</p></div></div><div class="dbody"><p>${esc(v.desc)}</p><ul class="kit">${kit}</ul></div>`;
   if(scroll&&innerWidth<=900)dos.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
