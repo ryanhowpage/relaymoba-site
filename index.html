@@ -74,6 +74,10 @@ nav .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10
 .tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:28px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 14px/1 Inter,sans-serif;color:var(--body);background:var(--deck);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+.cx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px;align-items:center}
+.cx-open{margin-left:auto;color:var(--dim);font-size:14px}
+.cx-open a{color:var(--cyan)}
+.cx-frame{display:block;width:100%;height:max(640px,calc(100vh - 150px));border:1px solid var(--line);border-radius:14px;background:#0b1214}
 .chip[aria-pressed=true]{background:var(--cyan);color:#06121c;border-color:var(--cyan)}
 .search{flex:1 1 200px;max-width:280px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--deck);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
 .vb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin-top:22px;align-items:start}
@@ -157,8 +161,8 @@ footer .brand{font-size:17px;color:var(--ink)}
     <div class="links">
       <a href="#modes">Modes</a>
       <a href="#voyagers">Voyagers</a>
-      <a href="codex/items.html">Items</a>
-      <a href="codex/builds.html">Build Creator</a>
+      <a href="#codex-items">Items</a>
+      <a href="#build-creator">Build Creator</a>
       <a href="#coming-soon">Coming Soon!</a>
       <a href="#patch-notes">Patch Notes</a>
       <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
@@ -211,7 +215,7 @@ footer .brand{font-size:17px;color:var(--ink)}
 <section class="band" id="voyagers">
   <div class="wrap">
     <h2>Meet the Voyagers</h2>
-    <p class="lead">Clone patterns printed by the relay reactor, each with a past of their own. Choose one to read their story and full kit, or open the <a href="codex/voyagers.html">Voyager Codex</a>, <a href="codex/items.html">Item Codex</a> and <a href="codex/builds.html">Build Creator</a> for every number.</p>
+    <p class="lead">Clone patterns printed by the relay reactor, each with a past of their own. Choose one to read their story and full kit, or open the <a href="#codex-voyagers">Voyager Codex</a>, <a href="#codex-items">Item Codex</a> and <a href="#build-creator">Build Creator</a> below for every number.</p>
     <div class="tools">
       <div class="chips" id="chips" role="group" aria-label="Filter by class"></div>
       <input class="search" id="q" type="search" placeholder="Search Voyagers" aria-label="Search Voyagers">
@@ -222,6 +226,29 @@ footer .brand{font-size:17px;color:var(--ink)}
     </div>
   </div>
 </section>
+
+<section class="band" id="codex">
+  <div class="wrap">
+    <h2>Codex and Build Creator</h2>
+    <p class="lead">Every item and every Voyager with full numbers, plus a build planner. Read straight from the live game and updated whenever it updates.</p>
+    <div class="cx-tabs" role="tablist" aria-label="Codex pages">
+      <button class="chip" role="tab" id="codex-items" data-src="codex/items.html" aria-pressed="true">Item Codex</button>
+      <button class="chip" role="tab" id="codex-voyagers" data-src="codex/voyagers.html" aria-pressed="false">Voyager Codex</button>
+      <button class="chip" role="tab" id="build-creator" data-src="codex/builds.html" aria-pressed="false">Build Creator</button>
+      <span class="cx-open"><a id="cx-full" href="codex/items.html">Open full page</a></span>
+    </div>
+    <iframe class="cx-frame" id="cx-frame" title="Item Codex" loading="lazy" src="codex/items.html"></iframe>
+  </div>
+</section>
+<script>
+{
+  const tabs=[...document.querySelectorAll('.cx-tabs [data-src]')],fr=document.getElementById('cx-frame'),full=document.getElementById('cx-full');
+  function show(t,scroll){tabs.forEach(b=>b.setAttribute('aria-pressed',b===t?'true':'false'));if(!fr.src.endsWith(t.dataset.src))fr.src=t.dataset.src;fr.title=t.textContent;full.href=t.dataset.src;if(scroll)document.getElementById('codex').scrollIntoView({behavior:'smooth'})}
+  tabs.forEach(b=>b.addEventListener('click',()=>{show(b);try{history.replaceState(null,'','#'+b.id)}catch(e){}}));
+  function fromHash(){const t=tabs.find(b=>'#'+b.id===location.hash);if(t)show(t,true)}
+  window.addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
 
 <section class="band" id="coming-soon">
   <div class="wrap">
@@ -263,9 +290,9 @@ footer .brand{font-size:17px;color:var(--ink)}
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
     <span>relaymoba.com</span>
-    <a href="codex/items.html">Item Codex</a>
-    <a href="codex/voyagers.html">Voyager Codex</a>
-    <a href="codex/builds.html">Build Creator</a>
+    <a href="#codex-items">Item Codex</a>
+    <a href="#codex-voyagers">Voyager Codex</a>
+    <a href="#build-creator">Build Creator</a>
     <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
     <a href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
     <span class="mock">© 2026 Ryan's Relay</span>

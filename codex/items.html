@@ -113,7 +113,7 @@ footer{color:var(--mute);font-size:13px}
 .site .brand{font:700 16px "Chakra Petch";margin-right:auto;display:flex;align-items:center;gap:8px}
 .site .brand img{width:24px;height:24px}
 body.nocmp .tile,body.nocmp .ptile{opacity:1;filter:none}
-</style></head><body>
+</style><script>if(window.self!==window.top){document.documentElement.classList.add("embed")}</script><style>html.embed .site{display:none}html.embed h1{font-size:clamp(26px,3vw,36px)}</style></head><body>
 <div class="site"><a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a><a href="items.html" class="cur">Item Codex</a><a href="voyagers.html">Voyager Codex</a><a href="builds.html">Build Creator</a><a href="../#patch-notes">Patch Notes</a></div>
 <header class="band"><div class="wrap">
 <h1>Every item in the shop</h1>
@@ -197,4 +197,4 @@ function filt(){const terms=q.value.trim().toLowerCase().split(/\s+/).filter(Boo
  document.getElementById('empty').style.display=any?'none':'block'}
 q.addEventListener('input',filt);fc.addEventListener('change',filt);fs.addEventListener('change',filt);nb.addEventListener('click',()=>{nb.setAttribute('aria-pressed',nb.getAttribute('aria-pressed')==='true'?'false':'true');filt()});
 }
-</script><script>{const d=JSON.parse(document.getElementById("data").textContent);if(!d.cmp){document.body.classList.add("nocmp");document.querySelectorAll(".legend").forEach(e=>e.style.display="none")}}</script></body></html>
+</script><script>{const d=JSON.parse(document.getElementById("data").textContent);if(!d.cmp){document.body.classList.add("nocmp");document.querySelectorAll(".legend").forEach(e=>e.style.display="none");const nb=document.getElementById("onlyNew");if(nb)nb.style.display="none"}}</script></body></html>

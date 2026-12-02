@@ -4,7 +4,7 @@
 <link rel="icon" href="../assets/mark.png"><meta name="description" content="Item Codex for Ryan's Relay, read straight from the live game data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>/*BASECSS*/</style></head><body>
+<style>/*BASECSS*/</style><script>if(window.self!==window.top){document.documentElement.classList.add("embed")}</script><style>html.embed .site{display:none}html.embed h1{font-size:clamp(26px,3vw,36px)}</style></head><body>
 <div class="site"><a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a><a href="items.html" class="cur">Item Codex</a><a href="voyagers.html">Voyager Codex</a><a href="builds.html">Build Creator</a><a href="../#patch-notes">Patch Notes</a></div>
 <header class="band"><div class="wrap">
 <h1>Every item in the shop</h1>
@@ -88,4 +88,4 @@ function filt(){const terms=q.value.trim().toLowerCase().split(/\s+/).filter(Boo
  document.getElementById('empty').style.display=any?'none':'block'}
 q.addEventListener('input',filt);fc.addEventListener('change',filt);fs.addEventListener('change',filt);nb.addEventListener('click',()=>{nb.setAttribute('aria-pressed',nb.getAttribute('aria-pressed')==='true'?'false':'true');filt()});
 }
-</script><script>{const d=JSON.parse(document.getElementById("data").textContent);if(!d.cmp){document.body.classList.add("nocmp");document.querySelectorAll(".legend").forEach(e=>e.style.display="none")}}</script></body></html>
+</script><script>{const d=JSON.parse(document.getElementById("data").textContent);if(!d.cmp){document.body.classList.add("nocmp");document.querySelectorAll(".legend").forEach(e=>e.style.display="none");const nb=document.getElementById("onlyNew");if(nb)nb.style.display="none"}}</script></body></html>
