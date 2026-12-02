@@ -166,7 +166,7 @@ footer .brand{font-size:17px;color:var(--ink)}
     <div class="links">
       <a href="#modes">Modes</a>
       <a href="#the-codex">The Codex</a>
-      <a href="#build-creator">Build Creator</a>
+      <a href="codex/builds.html">Build Creator</a>
       <a href="#coming-soon">Coming Soon!</a>
       <a href="#patch-notes">Patch Notes</a>
       <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
@@ -218,16 +218,12 @@ footer .brand{font-size:17px;color:var(--ink)}
 
 <section class="band" id="codex">
   <div class="wrap">
-    <h2>The Codex and Build Creator</h2>
-    <p class="lead">Every item and every Voyager with full numbers, plus a build planner. Read straight from the live game and updated whenever it updates.</p>
-    <div class="cx-tabs" role="tablist" aria-label="Codex and Build Creator">
-      <button class="chip" role="tab" id="the-codex" data-tab="codex" aria-pressed="true">The Codex</button>
-      <button class="chip" role="tab" id="build-creator" data-tab="builds" aria-pressed="false">Build Creator</button>
-      <span class="cx-open"><a id="cx-full" href="codex/items.html">Open full page</a></span>
-    </div>
-    <div class="cx-tabs cx-sub" id="cx-sub" role="group" aria-label="Codex section">
+    <h2>The Codex</h2>
+    <p class="lead">Every item and every Voyager with full numbers, read straight from the live game and updated whenever it updates. Planning a build? Open the <a href="codex/builds.html">Build Creator</a>.</p>
+    <div class="cx-tabs" id="cx-sub" role="group" aria-label="Codex section">
       <button class="chip" id="codex-items" data-src="codex/items.html" aria-pressed="true">Items</button>
       <button class="chip" id="codex-voyagers" data-src="codex/voyagers.html" aria-pressed="false">Voyagers</button>
+      <span class="cx-open"><a id="cx-full" href="codex/items.html">Open full page</a></span>
     </div>
     <iframe class="cx-frame" id="cx-frame" title="The Codex: items" loading="lazy" src="codex/items.html"></iframe>
   </div>
@@ -235,17 +231,15 @@ footer .brand{font-size:17px;color:var(--ink)}
 <script>
 {
   const fr=document.getElementById('cx-frame'),full=document.getElementById('cx-full'),sub=document.getElementById('cx-sub');
-  const tabs=[...document.querySelectorAll('[data-tab]')],subs=[...sub.querySelectorAll('[data-src]')];
+  const subs=[...sub.querySelectorAll('[data-src]')];
   let part=subs[0];
   function load(src,title){if(!fr.src.endsWith(src))fr.src=src;fr.title=title;full.href=src.split('#')[0]}
-  function set(tab,sp,scroll){tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab?'true':'false'));sub.style.display=tab==='codex'?'':'none';
-    if(sp)part=sp;subs.forEach(b=>b.setAttribute('aria-pressed',b===part?'true':'false'));
-    if(tab==='codex')load(part.dataset.src,'The Codex: '+part.textContent.toLowerCase());else load('codex/builds.html','Build Creator');
+  function set(tab,sp,scroll){if(sp)part=sp;subs.forEach(b=>b.setAttribute('aria-pressed',b===part?'true':'false'));
+    load(part.dataset.src,'The Codex: '+part.textContent.toLowerCase());
     if(scroll)document.getElementById('codex').scrollIntoView({behavior:'smooth'})}
   const hash=id=>{try{history.replaceState(null,'','#'+id)}catch(e){}};
-  tabs.forEach(b=>b.addEventListener('click',()=>{set(b.dataset.tab);hash(b.dataset.tab==='codex'?part.id:'build-creator')}));
   subs.forEach(b=>b.addEventListener('click',()=>{set('codex',b);hash(b.id)}));
-  function fromHash(){const h=location.hash.slice(1);if(h==='build-creator')set('builds',null,true);else if(h==='the-codex')set('codex',null,true);else{const sp=subs.find(b=>b.id===h);if(sp)set('codex',sp,true)}}
+  function fromHash(){const h=location.hash.slice(1);if(h==='build-creator'){location.href='codex/builds.html';return}if(h==='the-codex')set('codex',null,true);else{const sp=subs.find(b=>b.id===h);if(sp)set('codex',sp,true)}}
   window.addEventListener('hashchange',fromHash);fromHash();
   document.addEventListener('click',e=>{const l=e.target.closest('[data-cxv]');if(!l)return;e.preventDefault();set('codex',subs[1],true);fr.src='codex/voyagers.html#v-'+l.dataset.cxv;hash('codex-voyagers')});
 }
@@ -292,7 +286,7 @@ footer .brand{font-size:17px;color:var(--ink)}
     <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
     <span>relaymoba.com</span>
     <a href="#the-codex">The Codex</a>
-    <a href="#build-creator">Build Creator</a>
+    <a href="codex/builds.html">Build Creator</a>
     <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
     <a href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
     <span class="mock">© 2026 Ryan's Relay</span>
