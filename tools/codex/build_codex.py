@@ -352,6 +352,6 @@ bitems = [dict(id=x["id"], n=x["n"], t=x["t"], c=x["c"], cost=x["cost"], st=x["s
                buy=x["buy"], stack=x["stack"], noslot=x["ward"] or x["id"] == "forge_core",
                body=[p for p in x["body"] if not p.startswith("Advanced item")], fl=x["fl"], r=x["r"], into=x["into"],
                chg=x["chg"], voy=x["voy"]) for x in items]
-bvoy = [dict(id=v["id"], n=v["n"], cls=v["cls"], title=v["title"], prof=v["prof"], por=v["por"], b=v["b"],
+bvoy = [dict(pas=v["pas"], ab=v["ab"], id=v["id"], n=v["n"], cls=v["cls"], title=v["title"], prof=v["prof"], por=v["por"], b=v["b"],
              bl=[{"name": b["name"], "tag": b["tag"], "items": [[i[0], i[1]] for i in b["items"]]} for b in v["bl"]]) for v in voy]
 page("builds.html", dict(items=bitems, voy=bvoy, icons=icons, **common), "builds.html")
