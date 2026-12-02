@@ -346,7 +346,7 @@ def page(tpl, data, name):
 common = dict(cmp=CMP, src=SRC, order=ORDER, main_count=len(main) if CMP else 0)
 page("items.html", dict(items=items, icons=icons, forge=forge, **common), "items.html")
 vc = dict(common, main_count=len(mchamps) if CMP else 0)
-page("voyagers.html", dict(v=[{k: x for k, x in v.items() if k != "b"} for v in voy], ii={k: icons[k] for k in used if k in icons}, **vc), "voyagers.html")
+page("voyagers.html", dict(v=[{k: x for k, x in v.items() if k != "b"} for v in voy], ii={k: icons[k] for k in sorted(used) if k in icons}, **vc), "voyagers.html")
 bitems = [dict(id=x["id"], n=x["n"], t=x["t"], c=x["c"], cost=x["cost"], st=x["st"], s=x["s"], cls=x["cls"],
                act=x["act"]["cd"] if x["act"] else None, u=x["u"], ug=x["ug"], ward=x["ward"], idn=x["idn"], new=x["new"],
                buy=x["buy"], stack=x["stack"], noslot=x["ward"] or x["id"] == "forge_core",
