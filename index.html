@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ryan's Relay</title>
-<meta name="description" content="Ryan's Relay is a sci-fi MOBA: 5v5, 3v3v3 and The Spire in one client, with 33 Voyagers.">
+<meta name="description" content="Ryan's Relay is a sci-fi MOBA: 5v5, 3v3v3 and The Spire in one client, with 63 Voyagers.">
 <link rel="icon" href="assets/mark.png">
 <meta property="og:title" content="Ryan's Relay">
-<meta property="og:description" content="A positionless space MOBA. Pick any of 33 Voyagers, play any lane, and overload the enemy reactor core.">
+<meta property="og:description" content="A positionless space MOBA. Pick any of 63 Voyagers, play any lane, and overload the enemy reactor core.">
 <meta property="og:image" content="https://relaymoba.com/assets/poster.jpg">
 <meta property="og:url" content="https://relaymoba.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -181,7 +181,7 @@ footer .brand{font-size:17px;color:var(--ink)}
   <div class="wrap">
     <img class="mark" src="assets/mark.png" alt="">
     <h1>Ryan's Relay</h1>
-    <p>A positionless space MOBA. Pick any of 33 Voyagers, play any lane, and overload the enemy reactor core before they reach yours.</p>
+    <p>A positionless space MOBA. Pick any of 63 Voyagers, play any lane, and overload the enemy reactor core before they reach yours.</p>
     <div class="cta">
       <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
@@ -198,7 +198,7 @@ footer .brand{font-size:17px;color:var(--ink)}
 <dialog id="tdlg" aria-label="Ryan's Relay trailer"><button class="x" type="button" id="tclose" aria-label="Close trailer">✕</button><video id="tvid" src="assets/trailer-full.mp4" poster="assets/trailer-full-poster.jpg" controls playsinline preload="none"></video></dialog>
 
 <section class="facts" aria-label="At a glance">
-  <div><b>33</b><span>Voyagers, each with their own kit!</span></div>
+  <div><b id="vcount">63</b><span>Voyagers, each with their own kit!</span></div>
   <div><b>3</b><span>maps in one client!</span></div>
   <div><b>8</b><span>classes, from Tank to Assassin!</span></div>
   <div><b>0</b><span>fixed roles: any Voyager, any lane!</span></div>
@@ -300,8 +300,10 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)closeT()});
 const SMALL=new Set(['a','an','the','and','but','or','nor','for','so','yet','as','at','by','in','of','on','to','up','via','vs','per','off','out','from','into','with']);
 const tc=t=>String(t??'').split(' ').map((w,i,a)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&i<a.length-1&&SMALL.has(lw)&&!/[:]$/.test(a[i-1]))return lw;return /^[a-z]/.test(w)?w[0].toUpperCase()+w.slice(1):w}).join(' ');
 const fmt=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+fetch('voyagers.json').then(r=>r.json()).then(v=>{if(Array.isArray(v)&&v.length)document.getElementById('vcount').textContent=v.length}).catch(()=>{});
 fetch('patch-notes.json').then(r=>r.json()).then(d=>{
-  document.getElementById('notes').innerHTML=d.map((e,i)=>`<details class="note"${i<2?' open':''}><summary><time datetime="${esc(e.date)}">${esc(fmt(e.date))}</time><h3>${esc(tc(e.title))}</h3></summary><ul>${e.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`).join('');
+  const days=[];for(const e of d){let g=days[days.length-1];if(!g||g.date!==e.date){g={date:e.date,notes:[]};days.push(g)}const ns=(e.notes||[]).filter(Boolean);g.notes.push(...(ns.length?ns:(e.title?[e.title]:[])))}
+  document.getElementById('notes').innerHTML=days.map((g,i)=>`<details class="note"${i<1?' open':''}><summary><time datetime="${esc(g.date)}">${esc(fmt(g.date))}</time><h3>${g.notes.length} ${g.notes.length===1?'Change':'Changes'}</h3></summary><ul>${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`).join('');
 }).catch(()=>{document.getElementById('notes').textContent='Patch notes could not load.'});
 }
 </script>
