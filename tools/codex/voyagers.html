@@ -83,7 +83,9 @@ function card(v){
  const tags=[];
  if(v.new)tags.push('<span class="tag new">NEW</span>');
  if(v.chg)tags.push('<span class="tag chg">Changed</span>');
- tags.push(`<span class="tag">${esc(v.cls)}</span>`,`<span class="tag">${esc(v.fac)}</span>`,`<span class="tag">${esc(v.prof)} damage</span>`);
+ const range = v.st.find(([stat]) => stat === "Attack range");
+ const style = range && range[1].startsWith("Melee") ? "Melee" : "Ranged";
+ tags.push(`<span class="tag">${esc(v.cls)}</span>`, `<span class="tag">${style}</span>`,`<span class="tag">${esc(v.fac)}</span>`,`<span class="tag">${esc(v.prof)} damage</span>`);
  if(v.role)tags.push(`<span class="tag">${esc(v.role)}</span>`);
  if(v.pet)tags.push(`<span class="tag">Pet: ${esc(v.pet)}</span>`);
  const pas=v.pas?`<div class="ab">${v.pas.icon?`<img src="${v.pas.icon}" alt="">`:'<div class="ph"></div>'}<div><h4><span class="k">P</span>${esc(v.pas.name)}</h4><p>${esc(v.pas.text)}</p>${v.pas.dmg||v.pas.cd?`<div class="meta">${esc(v.pas.dmg||'')}${v.pas.dmg&&v.pas.cd?' · ':''}${v.pas.cd?'Cooldown '+esc(v.pas.cd)+' s':''}</div>`:''}</div></div>`:'';
