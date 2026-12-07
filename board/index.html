@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Board · Ryan's Relay</title>
+<meta name="description" content="Plan plays on Relay Prime, The Delta and The Spire: place Voyagers, draw routes and share the board.">
+<link rel="icon" href="../assets/mark.png">
+<meta property="og:title" content="Strategy Board · Ryan's Relay">
+<meta property="og:description" content="Plan plays on every Ryan's Relay map: place Voyagers, draw routes, drop pings and share a link.">
+<meta property="og:image" content="https://relaymoba.com/assets/board/relay-prime.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* The relay station's tactical table: the map fills the deck, tools on a rail at the left,
+   teams and notes on a panel at the right. Same palette and type as the home page. */
+:root{color-scheme:dark;--bg:#0a0c1a;--deck:#121530;--deck2:#191d40;--line:#2a2f5c;--ink:#eef1fb;--body:#b9c0dc;--dim:#8a92b8;--cyan:#4fc3f7;--blue:#4d8cff;--red:#ff5247;--green:#73e680;--gold:#ffc857}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:8px 14px;background:rgba(10,12,26,.92);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:700 18px 'Chakra Petch',sans-serif;letter-spacing:.02em}
+.brand img{width:30px;height:30px;border-radius:50%}
+h1{font:700 18px 'Chakra Petch',sans-serif;margin:0;color:var(--cyan)}
+.hgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hgroup.end{margin-left:auto}
+select,.btn{background:var(--deck);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+select:hover,.btn:hover{background:var(--deck2)}
+.btn.pri{background:var(--cyan);color:#06121c;border-color:transparent;font-weight:600}
+.btn.pri:hover{background:#7dd6fb}
+.btn.warn{border-color:var(--red);color:#ffb3ad}
+label.sel{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
+label.sel[hidden]{display:none}
+main{flex:1;display:flex;min-height:0}
+/* tool rail */
+.rail{width:56px;flex:none;background:var(--deck);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;overflow-y:auto}
+.rail button{width:42px;height:42px;border-radius:8px;border:1px solid transparent;background:none;display:grid;place-items:center;cursor:pointer;color:var(--body);position:relative}
+.rail button:hover{background:var(--deck2);color:var(--ink)}
+.rail button[aria-pressed=true]{background:#17405a;border-color:var(--cyan);color:var(--ink)}
+.rail svg{width:22px;height:22px}
+.rail hr{width:34px;border:0;border-top:1px solid var(--line);margin:4px 0}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.swatch[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--bg)}
+/* stage */
+.stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#151a3d,var(--bg) 70%);touch-action:none}
+.stage svg#board{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.stage.pan, .stage.pan *{cursor:grab}
+.stage.panning, .stage.panning *{cursor:grabbing}
+.stage.draw{cursor:crosshair}
+.stage.erase{cursor:cell}
+.stage.text{cursor:text}
+.hint{position:absolute;left:12px;bottom:10px;color:var(--dim);font-size:12px;background:rgba(10,12,26,.7);padding:4px 8px;border-radius:6px;pointer-events:none}
+.zoom{position:absolute;right:12px;bottom:10px;display:flex;gap:4px}
+.zoom button{width:34px;height:34px;border-radius:8px;background:rgba(18,21,48,.9);border:1px solid var(--line);cursor:pointer}
+#textInput{position:absolute;display:none;background:rgba(10,12,26,.92);border:1px solid var(--cyan);border-radius:6px;padding:4px 8px;min-width:160px;font:600 16px Inter,sans-serif}
+/* side panel */
+aside{width:300px;flex:none;background:var(--deck);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;cursor:pointer;color:var(--dim);font-weight:600}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--cyan)}
+.pane{flex:1;overflow-y:auto;padding:10px 12px}
+.pane[hidden]{display:none}
+.team h3{display:flex;align-items:center;gap:8px;font:700 15px 'Chakra Petch',sans-serif;margin:10px 0 6px}
+.team h3 .dot{width:10px;height:10px;border-radius:50%}
+.team h3 button{margin-left:auto;font-size:12px;min-height:28px;padding:0 10px}
+.slot{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;cursor:pointer}
+.slot:hover{background:var(--deck2)}
+.slot .face{width:32px;height:32px;border-radius:50%;flex:none;border:2px solid;display:grid;place-items:center;font:700 13px 'Chakra Petch',sans-serif;background-size:cover;background-position:center}
+.slot .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .nm small{color:var(--dim);display:block;font-size:12px}
+.slot .ic{background:none;border:0;color:var(--dim);cursor:pointer;width:28px;height:28px;border-radius:6px;display:grid;place-items:center}
+.slot .ic:hover{color:var(--ink);background:var(--deck)}
+.slot.off .face,.slot.off .nm{opacity:.35}
+.slot .ic svg{width:16px;height:16px}
+textarea#notes{width:100%;height:100%;min-height:260px;resize:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.help{color:var(--body);font-size:13px}
+.help kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.help li{margin:4px 0}
+.row{display:flex;align-items:center;gap:8px;margin:10px 0;color:var(--dim);font-size:13px}
+.row input[type=range]{flex:1}
+/* Voyager picker */
+.veil{position:fixed;inset:0;background:rgba(5,6,14,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.veil.open{display:flex}
+.picker{background:var(--deck);border:1px solid var(--line);border-radius:14px;width:min(720px,100%);max-height:min(640px,92vh);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.picker .top{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.picker .top h2{font:700 18px 'Chakra Petch',sans-serif;margin:0 auto 0 0}
+.picker input[type=search]{background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;width:200px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+.chip{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;min-height:30px;padding:0 12px;cursor:pointer;color:var(--body)}
+.chip[aria-pressed=true]{background:#17405a;border-color:var(--cyan);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:12px 14px 14px;overflow-y:auto}
+.vy{background:none;border:1px solid transparent;border-radius:10px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--body)}
+.vy:hover{background:var(--deck2);border-color:var(--line);color:var(--ink)}
+.vy img{width:56px;height:56px;border-radius:50%;background:var(--bg)}
+.vy.taken img{opacity:.35}
+.empty{color:var(--dim);padding:20px}
+@media (max-width:900px){aside{display:none}aside.show{display:flex;position:absolute;right:0;top:0;bottom:0;z-index:30}main{position:relative}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><img src="../assets/mark.png" alt="" width="30" height="30">Ryan's Relay</a>
+  <h1>Strategy Board</h1>
+  <div class="hgroup">
+    <label class="sel">Map
+      <select id="mapSel" aria-label="Map">
+        <option value="prime">Relay Prime (5v5)</option>
+        <option value="delta">The Delta (3v3v3)</option>
+        <option value="spire">The Spire (1v1 To 4v4)</option>
+      </select>
+    </label>
+    <label class="sel" id="sizeWrap" hidden>Team Size
+      <select id="sizeSel" aria-label="Team size">
+        <option value="1">1v1</option><option value="2">2v2</option><option value="3" selected>3v3</option><option value="4">4v4</option>
+      </select>
+    </label>
+  </div>
+  <div class="hgroup end">
+    <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="btn" id="redoBtn" title="Redo (Ctrl+Y)">Redo</button>
+    <button class="btn" id="clearDrawBtn" title="Remove drawings, text and pings; keep Voyagers">Clear Drawings</button>
+    <button class="btn warn" id="resetBtn" title="Start this map over">Reset Board</button>
+    <button class="btn" id="pngBtn" title="Save the board as a picture">Save Image</button>
+    <button class="btn pri" id="shareBtn" title="Copy a link to this board">Copy Share Link</button>
+    <button class="btn" id="panelBtn" hidden>Teams</button>
+  </div>
+</header>
+<main>
+  <nav class="rail" aria-label="Tools">
+    <button data-tool="move" title="Move (V): drag circles, text and pings; click a circle to pick a Voyager" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg></button>
+    <button data-tool="pan" title="Pan (H): drag the map. Mouse wheel zooms" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg></button>
+    <button data-tool="pen" title="Draw (P)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3-1 5-3 7-6l8-8a2.1 2.1 0 0 0-3-3l-8 8c-3 2-5 4-6 7z"/></svg></button>
+    <button data-tool="arrow" title="Arrow (A): drag to draw a straight arrow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M9 5h10v10"/></svg></button>
+    <button data-tool="text" title="Text (T): click the map to write" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M12 5v14M9 19h6"/></svg></button>
+    <button data-tool="ward" title="Ward (W): click to drop a ward" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button data-tool="danger" title="Danger Ping (D)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></button>
+    <button data-tool="target" title="Target Ping (G): objective or focus" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+    <button data-tool="erase" title="Eraser (E): click or drag over drawings, text and pings" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H8l-5-5a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8"/><path d="M6 9l9 9"/></svg></button>
+    <hr>
+    <div id="swatches" style="display:flex;flex-direction:column;gap:6px;align-items:center"></div>
+    <hr>
+    <label title="Line width" style="display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dim);font-size:11px">Size
+      <input id="widthIn" type="range" min="2" max="16" value="5" style="writing-mode:vertical-lr;direction:rtl;height:80px;width:22px">
+    </label>
+  </nav>
+  <div class="stage" id="stage">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+      <defs><clipPath id="faceClip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
+      <image id="mapImg" x="0" y="0"/>
+      <g id="gDraw"></g><g id="gMarks"></g><g id="gText"></g><g id="gTokens"></g><g id="gLive"></g>
+    </svg>
+    <input id="textInput" type="text" placeholder="Type, then press Enter" aria-label="Board text">
+    <div class="hint" id="hint">Click a circle to fill it with a Voyager. Drag to move it.</div>
+    <div class="zoom"><button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button><button id="zFit" title="Fit the map">⤢</button></div>
+  </div>
+  <aside id="aside">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-pane="teams">Teams</button>
+      <button role="tab" aria-selected="false" data-pane="notes">Notes</button>
+      <button role="tab" aria-selected="false" data-pane="help">Help</button>
+    </div>
+    <div class="pane" id="pane-teams"></div>
+    <div class="pane" id="pane-notes" hidden><textarea id="notes" placeholder="Notes for this map: win condition, lane plan, timings, who calls the fight..."></textarea></div>
+    <div class="pane help" id="pane-help" hidden>
+      <ul>
+        <li><b>Position circles:</b> click one (Move tool) to fill it with a Voyager; drag it to move. Fill or hide circles from the Teams tab too.</li>
+        <li><b>Tools:</b> <kbd>V</kbd> move, <kbd>H</kbd> pan, <kbd>P</kbd> draw, <kbd>A</kbd> arrow, <kbd>T</kbd> text, <kbd>W</kbd> ward, <kbd>D</kbd> danger, <kbd>G</kbd> target, <kbd>E</kbd> eraser.</li>
+        <li><b>View:</b> mouse wheel zooms; hold <kbd>Space</kbd> or the middle mouse button to pan.</li>
+        <li><b>Undo:</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd>, redo <kbd>Ctrl</kbd>+<kbd>Y</kbd>. Right-click a drawing, text or ping to delete it.</li>
+        <li>Each map keeps its own board, saved in this browser. <b>Copy Share Link</b> puts the whole board in a link anyone can open.</li>
+      </ul>
+      <div class="row">Circle Size <input id="tokIn" type="range" min="60" max="160" value="100"></div>
+    </div>
+  </aside>
+</main>
+<div class="veil" id="veil">
+  <div class="picker" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <div class="top">
+      <h2 id="pkTitle">Pick A Voyager</h2>
+      <input type="search" id="pkSearch" placeholder="Search Voyagers" aria-label="Search Voyagers">
+      <button class="btn" id="pkClear">Empty Circle</button>
+      <button class="btn" id="pkClose">Close</button>
+    </div>
+    <div class="chips" id="pkChips"></div>
+    <div class="grid" id="pkGrid"></div>
+  </div>
+</div>
+<script>
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const TEAM = {
+  blue: {name: 'Blue Team', color: '#4d8cff'},
+  red: {name: 'Red Team', color: '#ff5247'},
+  green: {name: 'Green Team', color: '#73e680'},
+};
+// Each map: its picture (top-down capture from the game), size in pixels, and per-team base
+// point plus the direction the starting circles fan out towards (all in picture pixels).
+const MAPS = {
+  prime: {name: 'Relay Prime', img: '../assets/board/relay-prime.jpg', w: 1400, h: 1400, size: 5,
+    teams: {blue: {base: [150, 1240], toward: [700, 700]}, red: {base: [1250, 160], toward: [700, 700]}}},
+  delta: {name: 'The Delta', img: '../assets/board/delta.jpg', w: 1500, h: 1200, size: 3,
+    teams: {blue: {base: [240, 1035], toward: [750, 700]}, red: {base: [1260, 1035], toward: [750, 700]}, green: {base: [750, 190], toward: [750, 700]}}},
+  spire: {name: 'The Spire', img: '../assets/board/spire.jpg', w: 1600, h: 544, size: 3, sizes: [1, 2, 3, 4],
+    teams: {blue: {base: [215, 266], toward: [800, 266]}, red: {base: [1385, 266], toward: [800, 266]}}},
+};
+const COLORS = ['#ffc857', '#4d8cff', '#ff5247', '#73e680', '#eef1fb', '#b07bff', '#4fc3f7'];
+const STORE = 'relayBoard.v1';
+const $ = (s) => document.querySelector(s);
+const svg = $('#board'), stage = $('#stage');
+
+let voyagers = [], vyById = {};
+let boards = {};          // map id -> board state
+let mapId = 'prime';
+let tool = 'move', color = COLORS[0], width = 5, tokScale = 1;
+let undo = {}, redo = {};
+let view = null;          // {x, y, w, h} viewBox
+let pickFor = null;       // token id the picker fills
+
+const B = () => boards[mapId];
+const M = () => MAPS[mapId];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const tokR = () => Math.round(M().w * 0.02 * tokScale);
+
+// ---------- state ----------
+function defaultTokens(id, size, keep) {
+  const m = MAPS[id], out = [];
+  for (const [team, t] of Object.entries(m.teams)) {
+    const [bx, by] = t.base, dx = t.toward[0] - bx, dy = t.toward[1] - by;
+    const a0 = Math.atan2(dy, dx), r = m.w * ({prime: 0.115, delta: 0.085, spire: 0.07}[id]);
+    for (let i = 0; i < size; i++) {
+      const spread = size === 1 ? 0 : (i / (size - 1) - 0.5) * (id === 'spire' ? 2.0 : 1.9);
+      const a = a0 + spread;
+      const old = keep && keep.find((k) => k.team === team && k.n === i + 1);
+      out.push({id: uid(), team, n: i + 1, x: Math.round(bx + Math.cos(a) * r), y: Math.round(by + Math.sin(a) * r),
+        v: old ? old.v : null, hidden: false});
+    }
+  }
+  return out;
+}
+function newBoard(id, size) {
+  size = size || MAPS[id].size;
+  return {tokens: defaultTokens(id, size), strokes: [], marks: [], texts: [], notes: '', size};
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({boards, mapId, tokScale})); } catch (e) {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (s && s.boards) { boards = s.boards; mapId = MAPS[s.mapId] ? s.mapId : 'prime'; tokScale = s.tokScale || 1; }
+  } catch (e) {}
+  for (const id of Object.keys(MAPS)) if (!boards[id] || !Array.isArray(boards[id].tokens)) boards[id] = newBoard(id);
+}
+function snap() {
+  (undo[mapId] = undo[mapId] || []).push(JSON.stringify(B()));
+  if (undo[mapId].length > 100) undo[mapId].shift();
+  redo[mapId] = [];
+}
+function stepHistory(from, to) {
+  const st = from[mapId];
+  if (!st || !st.length) return;
+  (to[mapId] = to[mapId] || []).push(JSON.stringify(B()));
+  boards[mapId] = JSON.parse(st.pop());
+  changed(true);
+}
+function changed(all) { render(); renderPanel(); save(); if (all) $('#notes').value = B().notes || ''; }
+
+// ---------- view ----------
+function fit() {
+  const m = M(), r = stage.getBoundingClientRect();
+  const pad = 0.03, sw = m.w * (1 + pad * 2), sh = m.h * (1 + pad * 2);
+  const k = Math.max(sw / r.width, sh / r.height);
+  const w = r.width * k, h = r.height * k;
+  view = {x: m.w / 2 - w / 2, y: m.h / 2 - h / 2, w, h};
+  applyView();
+}
+function applyView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
+function zoomAt(f, cx, cy) {
+  const m = M(), r = stage.getBoundingClientRect();
+  const minW = m.w * 0.15 * (r.width / Math.max(r.width, r.height));
+  const maxW = m.w * 4;
+  const nw = Math.min(maxW, Math.max(minW, view.w * f));
+  f = nw / view.w;
+  if (cx === undefined) { cx = view.x + view.w / 2; cy = view.y + view.h / 2; }
+  view = {x: cx - (cx - view.x) * f, y: cy - (cy - view.y) * f, w: view.w * f, h: view.h * f};
+  applyView();
+}
+function pt(e) {
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  const q = p.matrixTransform(svg.getScreenCTM().inverse());
+  return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10];
+}
+
+// ---------- drawing ----------
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function pathD(pts) {
+  if (pts.length === 1) return `M${pts[0][0]} ${pts[0][1]}l0.1 0`;
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+    d += `Q${pts[i][0]} ${pts[i][1]} ${mx} ${my}`;
+  }
+  const l = pts[pts.length - 1];
+  return d + `L${l[0]} ${l[1]}`;
+}
+function scaleW(w) { return w * M().w / 1000; }
+function drawStroke(s, i, parent) {
+  const g = el('g', {'data-k': 'stroke', 'data-i': i}, parent);
+  const w = scaleW(s.w);
+  if (s.type === 'arrow') {
+    const [a, b] = s.pts, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), hl = w * 3.6;
+    const ex = b[0] - Math.cos(ang) * hl * 0.6, ey = b[1] - Math.sin(ang) * hl * 0.6;
+    el('line', {x1: a[0], y1: a[1], x2: ex, y2: ey, stroke: s.color, 'stroke-width': w, 'stroke-linecap': 'round'}, g);
+    const p1 = [b[0] - Math.cos(ang - 0.45) * hl, b[1] - Math.sin(ang - 0.45) * hl];
+    const p2 = [b[0] - Math.cos(ang + 0.45) * hl, b[1] - Math.sin(ang + 0.45) * hl];
+    el('polygon', {points: `${b[0]},${b[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}`, fill: s.color, stroke: s.color, 'stroke-width': w * 0.5, 'stroke-linejoin': 'round'}, g);
+    el('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'transparent', 'stroke-width': Math.max(w * 3, 18), 'pointer-events': 'stroke'}, g);
+  } else {
+    const d = pathD(s.pts);
+    el('path', {d, fill: 'none', stroke: s.color, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    el('path', {d, fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(w * 3, 18), 'pointer-events': 'stroke'}, g);
+  }
+  return g;
+}
+function drawMark(mk, i, parent) {
+  const s = M().w * 0.016 * tokScale;
+  const g = el('g', {'data-k': 'mark', 'data-i': i, transform: `translate(${mk.x} ${mk.y})`, class: 'drag'}, parent);
+  if (mk.kind === 'ward') {
+    el('circle', {r: s * 1.15, fill: 'rgba(10,12,26,.75)', stroke: mk.color, 'stroke-width': s * 0.18}, g);
+    el('path', {d: `M${-s * .8} 0Q0 ${-s * .75} ${s * .8} 0Q0 ${s * .75} ${-s * .8} 0Z`, fill: 'none', stroke: mk.color, 'stroke-width': s * 0.14}, g);
+    el('circle', {r: s * 0.26, fill: mk.color}, g);
+  } else if (mk.kind === 'danger') {
+    el('path', {d: `M0 ${-s * 1.25}L${s * 1.2} ${s * 0.85}H${-s * 1.2}Z`, fill: 'rgba(10,12,26,.8)', stroke: mk.color, 'stroke-width': s * 0.2, 'stroke-linejoin': 'round'}, g);
+    el('path', {d: `M0 ${-s * 0.45}V${s * 0.2}M0 ${s * 0.48}v0.1`, stroke: mk.color, 'stroke-width': s * 0.24, 'stroke-linecap': 'round'}, g);
+  } else {
+    el('circle', {r: s * 1.1, fill: 'rgba(10,12,26,.6)', stroke: mk.color, 'stroke-width': s * 0.18}, g);
+    el('circle', {r: s * 0.4, fill: 'none', stroke: mk.color, 'stroke-width': s * 0.16}, g);
+    el('path', {d: `M0 ${-s * 1.6}V${-s * .7}M0 ${s * 1.6}V${s * .7}M${-s * 1.6} 0H${-s * .7}M${s * 1.6} 0H${s * .7}`, stroke: mk.color, 'stroke-width': s * 0.16, 'stroke-linecap': 'round'}, g);
+  }
+  return g;
+}
+function drawText(t, i, parent) {
+  const fs = M().w * 0.022 * (t.size || 1);
+  const g = el('g', {'data-k': 'text', 'data-i': i, transform: `translate(${t.x} ${t.y})`, class: 'drag'}, parent);
+  const n = el('text', {x: 0, y: 0, fill: t.color, 'font-size': fs, 'font-family': 'Chakra Petch, Verdana, sans-serif', 'font-weight': 700,
+    'paint-order': 'stroke', stroke: 'rgba(5,6,14,.9)', 'stroke-width': fs * 0.18, 'stroke-linejoin': 'round', 'dominant-baseline': 'middle'}, g);
+  n.textContent = t.t;
+  return g;
+}
+function drawToken(tk, parent) {
+  const r = tokR(), col = TEAM[tk.team].color, v = tk.v && vyById[tk.v];
+  const g = el('g', {'data-k': 'token', 'data-id': tk.id, transform: `translate(${tk.x} ${tk.y})`, class: 'drag'}, parent);
+  el('circle', {r: r * 1.12, fill: 'rgba(5,6,14,.55)'}, g);
+  if (v) {
+    el('circle', {r, fill: '#0a0c1a'}, g);
+    el('image', {href: portrait(v.id), x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': 'url(#faceClip)', preserveAspectRatio: 'xMidYMid slice'}, g);
+    el('circle', {r, fill: 'none', stroke: col, 'stroke-width': r * 0.17}, g);
+    const tl = el('text', {y: r * 1.62, 'text-anchor': 'middle', fill: '#fff', 'font-size': r * 0.62, 'font-family': 'Chakra Petch, Verdana, sans-serif', 'font-weight': 700,
+      'paint-order': 'stroke', stroke: 'rgba(5,6,14,.92)', 'stroke-width': r * 0.2, 'stroke-linejoin': 'round'}, g);
+    tl.textContent = v.name;
+  } else {
+    el('circle', {r, fill: col, stroke: '#fff', 'stroke-opacity': .85, 'stroke-width': r * 0.1}, g);
+    const tl = el('text', {y: r * 0.05, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#fff', 'font-size': r * 0.95, 'font-family': 'Chakra Petch, Verdana, sans-serif', 'font-weight': 700}, g);
+    tl.textContent = tk.n;
+  }
+  return g;
+}
+const portrait = (id) => `../assets/v/${id}-portrait.png`;
+
+function render() {
+  const b = B(), m = M();
+  const img = $('#mapImg');
+  if (img.getAttribute('href') !== m.img) { img.setAttribute('href', m.img); img.setAttribute('width', m.w); img.setAttribute('height', m.h); }
+  for (const id of ['gDraw', 'gMarks', 'gText', 'gTokens']) $('#' + id).replaceChildren();
+  b.strokes.forEach((s, i) => drawStroke(s, i, $('#gDraw')));
+  b.marks.forEach((mk, i) => drawMark(mk, i, $('#gMarks')));
+  b.texts.forEach((t, i) => drawText(t, i, $('#gText')));
+  b.tokens.forEach((tk) => { if (!tk.hidden) drawToken(tk, $('#gTokens')); });
+}
+
+// ---------- side panel ----------
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.6M6.5 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/></svg>';
+const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function renderPanel() {
+  const p = $('#pane-teams'); p.replaceChildren();
+  for (const team of Object.keys(M().teams)) {
+    const box = document.createElement('div'); box.className = 'team';
+    const h = document.createElement('h3');
+    h.innerHTML = `<span class="dot" style="background:${TEAM[team].color}"></span>${TEAM[team].name}`;
+    const add = document.createElement('button'); add.className = 'btn'; add.textContent = 'Add Circle';
+    add.onclick = () => addToken(team);
+    h.appendChild(add); box.appendChild(h);
+    for (const tk of B().tokens.filter((t) => t.team === team)) {
+      const v = tk.v && vyById[tk.v];
+      const row = document.createElement('div'); row.className = 'slot' + (tk.hidden ? ' off' : '');
+      row.innerHTML = `<span class="face" style="border-color:${TEAM[team].color};${v ? `background-image:url(${portrait(v.id)})` : `background:${TEAM[team].color}`}">${v ? '' : tk.n}</span>
+        <span class="nm">${v ? v.name : 'Empty Circle ' + tk.n}<small>${v ? v.cls : 'Click to pick a Voyager'}</small></span>`;
+      row.onclick = () => openPicker(tk.id);
+      const hide = document.createElement('button'); hide.className = 'ic'; hide.title = tk.hidden ? 'Show on map' : 'Hide from map';
+      hide.innerHTML = tk.hidden ? EYE_OFF : EYE;
+      hide.onclick = (e) => { e.stopPropagation(); snap(); tk.hidden = !tk.hidden; changed(); };
+      const del = document.createElement('button'); del.className = 'ic'; del.title = 'Remove circle'; del.innerHTML = XI;
+      del.onclick = (e) => { e.stopPropagation(); snap(); B().tokens = B().tokens.filter((t) => t !== tk); renumber(team); changed(); };
+      row.append(hide, del); box.appendChild(row);
+    }
+    p.appendChild(box);
+  }
+}
+function renumber(team) { B().tokens.filter((t) => t.team === team).forEach((t, i) => t.n = i + 1); }
+function addToken(team) {
+  snap();
+  const t = M().teams[team], n = B().tokens.filter((k) => k.team === team).length + 1;
+  const x = t.base[0] + (t.toward[0] - t.base[0]) * 0.25, y = t.base[1] + (t.toward[1] - t.base[1]) * 0.25;
+  B().tokens.push({id: uid(), team, n, x: Math.round(x), y: Math.round(y), v: null, hidden: false});
+  changed();
+}
+
+// ---------- Voyager picker ----------
+let pkClass = 'All';
+function openPicker(id) {
+  pickFor = id;
+  const tk = B().tokens.find((t) => t.id === id);
+  $('#pkTitle').textContent = `Pick A Voyager · ${TEAM[tk.team].name} ${tk.n}`;
+  $('#veil').classList.add('open');
+  $('#pkSearch').value = '';
+  renderPicker();
+  setTimeout(() => $('#pkSearch').focus(), 0);
+}
+function closePicker() { $('#veil').classList.remove('open'); pickFor = null; }
+function renderPicker() {
+  const q = $('#pkSearch').value.trim().toLowerCase();
+  const taken = new Set(B().tokens.filter((t) => t.v).map((t) => t.v));
+  const g = $('#pkGrid'); g.replaceChildren();
+  const list = voyagers.filter((v) => (pkClass === 'All' || v.cls === pkClass) && (!q || v.name.toLowerCase().includes(q) || v.cls.toLowerCase().includes(q)));
+  if (!voyagers.length) { g.innerHTML = '<div class="empty">Could not load the Voyager list. Refresh to try again.</div>'; return; }
+  if (!list.length) { g.innerHTML = '<div class="empty">No Voyager matches that search.</div>'; return; }
+  for (const v of list) {
+    const b = document.createElement('button'); b.className = 'vy' + (taken.has(v.id) ? ' taken' : '');
+    b.title = `${v.name}, ${v.cls}${taken.has(v.id) ? ' (already on the board)' : ''}`;
+    b.innerHTML = `<img src="${portrait(v.id)}" alt="" loading="lazy">${v.name}`;
+    b.onclick = () => setVoyager(v.id);
+    g.appendChild(b);
+  }
+}
+function renderChips() {
+  const classes = ['All', ...[...new Set(voyagers.map((v) => v.cls))].sort()];
+  const c = $('#pkChips'); c.replaceChildren();
+  for (const k of classes) {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = k;
+    b.setAttribute('aria-pressed', k === pkClass);
+    b.onclick = () => { pkClass = k; renderChips(); renderPicker(); };
+    c.appendChild(b);
+  }
+}
+function setVoyager(vid) {
+  const tk = B().tokens.find((t) => t.id === pickFor);
+  if (tk) { snap(); tk.v = vid; tk.hidden = false; changed(); }
+  closePicker();
+}
+$('#pkSearch').addEventListener('input', renderPicker);
+$('#pkSearch').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const first = $('#pkGrid .vy'); if (first) first.click(); }
+});
+$('#pkClear').onclick = () => setVoyager(null);
+$('#pkClose').onclick = closePicker;
+$('#veil').addEventListener('pointerdown', (e) => { if (e.target.id === 'veil') closePicker(); });
+
+// ---------- pointer input ----------
+let act = null, spaceDown = false;
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.rail [data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === t));
+  stage.className = 'stage' + ({pan: ' pan', pen: ' draw', arrow: ' draw', erase: ' erase', text: ' text', ward: ' draw', danger: ' draw', target: ' draw'}[t] || '');
+  $('#hint').textContent = {
+    move: 'Click a circle to fill it with a Voyager. Drag to move circles, text and pings.',
+    pan: 'Drag to move the map. Mouse wheel zooms.', pen: 'Drag to draw.', arrow: 'Drag to draw an arrow.',
+    text: 'Click where the text should go.', ward: 'Click to drop a ward.', danger: 'Click to drop a danger ping.',
+    target: 'Click to mark a target or objective.', erase: 'Click or drag over drawings, text and pings to remove them.'}[t];
+}
+document.querySelectorAll('.rail [data-tool]').forEach((b) => b.onclick = () => setTool(b.dataset.tool));
+
+function hitItem(e) {
+  const n = document.elementFromPoint(e.clientX, e.clientY);
+  return n && n.closest ? n.closest('[data-k]') : null;
+}
+function eraseAt(e) {
+  const g = hitItem(e);
+  if (!g || g.dataset.k === 'token') return false;
+  const i = +g.dataset.i, list = {stroke: 'strokes', mark: 'marks', text: 'texts'}[g.dataset.k];
+  B()[list].splice(i, 1);
+  render();
+  return true;
+}
+svg.addEventListener('contextmenu', (e) => {
+  const g = hitItem(e);
+  if (g && g.dataset.k !== 'token') { e.preventDefault(); snap(); eraseAt(e); changed(); }
+});
+svg.addEventListener('pointerdown', (e) => {
+  if ($('#textInput').style.display === 'block') { commitText(); return; }
+  if (e.button === 2) return;
+  const p = pt(e);
+  svg.setPointerCapture(e.pointerId);
+  if (e.button === 1 || tool === 'pan' || spaceDown) {
+    e.preventDefault();
+    act = {kind: 'pan', sx: e.clientX, sy: e.clientY, v: {...view}};
+    stage.classList.add('panning');
+    return;
+  }
+  if (tool === 'move') {
+    const g = hitItem(e);
+    if (g) {
+      const k = g.dataset.k;
+      let item = null;
+      if (k === 'token') item = B().tokens.find((t) => t.id === g.dataset.id);
+      else if (k === 'mark') item = B().marks[+g.dataset.i];
+      else if (k === 'text') item = B().texts[+g.dataset.i];
+      if (item) {
+        act = {kind: 'drag', k, item, g, ox: item.x - p[0], oy: item.y - p[1], sx: e.clientX, sy: e.clientY, moved: false, before: JSON.stringify(B())};
+        return;
+      }
+    }
+    act = {kind: 'pan', sx: e.clientX, sy: e.clientY, v: {...view}};
+    stage.classList.add('panning');
+    return;
+  }
+  if (tool === 'pen') {
+    const s = {type: 'pen', color, w: width, pts: [p]};
+    act = {kind: 'pen', s, g: drawStroke(s, -1, $('#gLive'))};
+  } else if (tool === 'arrow') {
+    const s = {type: 'arrow', color, w: width, pts: [p, p]};
+    act = {kind: 'arrow', s, g: null};
+  } else if (tool === 'erase') {
+    act = {kind: 'erase', before: JSON.stringify(B()), any: eraseAt(e)};
+  } else if (tool === 'text') {
+    e.preventDefault();
+    svg.releasePointerCapture(e.pointerId);
+    openText(e, p);
+  } else if (['ward', 'danger', 'target'].includes(tool)) {
+    snap();
+    B().marks.push({kind: tool, x: p[0], y: p[1], color: tool === 'danger' && color === COLORS[0] ? '#ff5247' : color});
+    changed();
+  }
+});
+svg.addEventListener('pointermove', (e) => {
+  if (!act) return;
+  if (act.kind === 'pan') {
+    const r = stage.getBoundingClientRect(), k = view.w / r.width;
+    view = {...act.v, x: act.v.x - (e.clientX - act.sx) * k, y: act.v.y - (e.clientY - act.sy) * k};
+    applyView();
+    return;
+  }
+  const p = pt(e);
+  if (act.kind === 'drag') {
+    if (!act.moved && Math.hypot(e.clientX - act.sx, e.clientY - act.sy) < 5) return;
+    act.moved = true;
+    const m = M();
+    act.item.x = Math.round(Math.max(0, Math.min(m.w, p[0] + act.ox)));
+    act.item.y = Math.round(Math.max(0, Math.min(m.h, p[1] + act.oy)));
+    act.g.setAttribute('transform', `translate(${act.item.x} ${act.item.y})`);
+  } else if (act.kind === 'pen') {
+    const l = act.s.pts[act.s.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < M().w / 700) return;
+    act.s.pts.push(p);
+    act.g.remove(); act.g = drawStroke(act.s, -1, $('#gLive'));
+  } else if (act.kind === 'arrow') {
+    act.s.pts[1] = p;
+    if (act.g) act.g.remove();
+    act.g = drawStroke(act.s, -1, $('#gLive'));
+  } else if (act.kind === 'erase') {
+    if (eraseAt(e)) act.any = true;
+  }
+});
+function endPointer(e) {
+  if (!act) return;
+  const a = act; act = null;
+  stage.classList.remove('panning');
+  if (a.kind === 'drag') {
+    if (!a.moved) { if (a.k === 'token') openPicker(a.item.id); return; }
+    (undo[mapId] = undo[mapId] || []).push(a.before); redo[mapId] = [];
+    changed();
+  } else if (a.kind === 'pen' || a.kind === 'arrow') {
+    $('#gLive').replaceChildren();
+    if (a.kind === 'arrow' && Math.hypot(a.s.pts[1][0] - a.s.pts[0][0], a.s.pts[1][1] - a.s.pts[0][1]) < M().w / 150) return;
+    snap(); B().strokes.push(a.s); changed();
+  } else if (a.kind === 'erase') {
+    if (a.any) { (undo[mapId] = undo[mapId] || []).push(a.before); redo[mapId] = []; changed(); }
+  }
+}
+svg.addEventListener('pointerup', endPointer);
+svg.addEventListener('pointercancel', endPointer);
+svg.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const p = pt(e);
+  zoomAt(Math.pow(1.0015, e.deltaY), p[0], p[1]);
+}, {passive: false});
+$('#zIn').onclick = () => zoomAt(0.8);
+$('#zOut').onclick = () => zoomAt(1.25);
+$('#zFit').onclick = fit;
+
+// text entry
+let textAt = null;
+function openText(e, p) {
+  textAt = p;
+  const inp = $('#textInput'), r = stage.getBoundingClientRect();
+  inp.style.left = (e.clientX - r.left) + 'px'; inp.style.top = (e.clientY - r.top - 18) + 'px';
+  inp.style.color = color; inp.value = ''; inp.style.display = 'block';
+  inp.focus();
+  requestAnimationFrame(() => inp.focus());
+}
+function commitText() {
+  const inp = $('#textInput'), t = inp.value.trim();
+  inp.style.display = 'none';
+  if (t && textAt) { snap(); B().texts.push({x: textAt[0], y: textAt[1], t: t.slice(0, 80), color, size: width / 5 > 1.6 ? 1.6 : Math.max(0.7, width / 5)}); changed(); }
+  textAt = null;
+}
+$('#textInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') commitText();
+  if (e.key === 'Escape') { $('#textInput').style.display = 'none'; textAt = null; }
+  e.stopPropagation();
+});
+$('#textInput').addEventListener('blur', () => setTimeout(commitText, 0));
+
+// keys
+const KEYS = {v: 'move', h: 'pan', p: 'pen', a: 'arrow', t: 'text', w: 'ward', d: 'danger', g: 'target', e: 'erase'};
+document.addEventListener('keydown', (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === 'Escape' && $('#veil').classList.contains('open')) { closePicker(); return; }
+  if (typing || $('#veil').classList.contains('open')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? stepHistory(redo, undo) : stepHistory(undo, redo); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); stepHistory(redo, undo); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ') { spaceDown = true; stage.classList.add('pan'); e.preventDefault(); return; }
+  const t = KEYS[e.key.toLowerCase()];
+  if (t) setTool(t);
+});
+document.addEventListener('keyup', (e) => { if (e.key === ' ') { spaceDown = false; setTool(tool); } });
+
+// ---------- header controls ----------
+function selectMap(id) {
+  mapId = id;
+  $('#mapSel').value = id;
+  const m = M();
+  $('#sizeWrap').hidden = !m.sizes;
+  if (m.sizes) $('#sizeSel').value = B().size || m.size;
+  $('#notes').value = B().notes || '';
+  render(); renderPanel(); fit(); save();
+}
+$('#mapSel').onchange = (e) => selectMap(e.target.value);
+$('#sizeSel').onchange = (e) => {
+  snap();
+  const n = +e.target.value;
+  B().tokens = defaultTokens(mapId, n, B().tokens);
+  B().size = n; changed();
+};
+$('#undoBtn').onclick = () => stepHistory(undo, redo);
+$('#redoBtn').onclick = () => stepHistory(redo, undo);
+$('#clearDrawBtn').onclick = () => { snap(); Object.assign(B(), {strokes: [], marks: [], texts: []}); changed(); };
+let resetArm = 0;
+$('#resetBtn').onclick = () => {
+  const btn = $('#resetBtn');
+  if (Date.now() - resetArm > 3000) { resetArm = Date.now(); btn.textContent = 'Click Again To Reset'; setTimeout(() => btn.textContent = 'Reset Board', 3000); return; }
+  snap(); boards[mapId] = newBoard(mapId, B().size); btn.textContent = 'Reset Board'; resetArm = 0; changed(true);
+};
+$('#notes').addEventListener('input', (e) => { B().notes = e.target.value; save(); });
+$('#widthIn').oninput = (e) => width = +e.target.value;
+$('#tokIn').value = Math.round(tokScale * 100);
+$('#tokIn').oninput = (e) => { tokScale = +e.target.value / 100; render(); save(); };
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.pane').forEach((p) => p.hidden = p.id !== 'pane-' + b.dataset.pane);
+});
+$('#panelBtn').onclick = () => $('#aside').classList.toggle('show');
+const mq = matchMedia('(max-width:900px)');
+const mqf = () => $('#panelBtn').hidden = !mq.matches;
+mq.addEventListener('change', mqf); mqf();
+function buildSwatches() {
+  const w = $('#swatches'); w.replaceChildren();
+  for (const c of COLORS) {
+    const b = document.createElement('button'); b.className = 'swatch'; b.style.background = c; b.title = 'Colour ' + c;
+    b.setAttribute('aria-pressed', c === color);
+    b.onclick = () => { color = c; buildSwatches(); };
+    w.appendChild(b);
+  }
+}
+
+// ---------- share link ----------
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function pipe(bytes, stream) {
+  const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  return new Uint8Array(await out.arrayBuffer());
+}
+function bytesToB64u(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function encodeBoard() {
+  const b = B();
+  const slim = {m: mapId, s: b.size, t: b.tokens.map((k) => [k.team[0], k.x, k.y, k.v || 0, k.hidden ? 1 : 0]),
+    d: b.strokes, k: b.marks, x: b.texts, n: b.notes || ''};
+  const raw = new TextEncoder().encode(JSON.stringify(slim));
+  if (window.CompressionStream) return 'z' + bytesToB64u(await pipe(raw, new CompressionStream('deflate-raw')));
+  return 'j' + bytesToB64u(raw);
+}
+async function decodeBoard(code) {
+  let bytes = unb64u(code.slice(1));
+  if (code[0] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+  const o = JSON.parse(new TextDecoder().decode(bytes));
+  if (!MAPS[o.m]) throw new Error('bad map');
+  const full = {b: 'blue', r: 'red', g: 'green'}, count = {};
+  const tokens = (o.t || []).filter((k) => full[k[0]] && MAPS[o.m].teams[full[k[0]]]).map((k) => {
+    const team = full[k[0]]; count[team] = (count[team] || 0) + 1;
+    return {id: uid(), team, n: count[team], x: +k[1] || 0, y: +k[2] || 0, v: k[3] && vyById[k[3]] ? k[3] : null, hidden: !!k[4]};
+  });
+  const clean = (a) => Array.isArray(a) ? a : [];
+  return {id: o.m, board: {tokens, strokes: clean(o.d), marks: clean(o.k), texts: clean(o.x).map((t) => ({...t, t: String(t.t || '').slice(0, 80)})), notes: String(o.n || ''), size: o.s || MAPS[o.m].size}};
+}
+$('#shareBtn').onclick = async () => {
+  const btn = $('#shareBtn');
+  try {
+    const url = location.href.split('#')[0] + '#b=' + await encodeBoard();
+    await navigator.clipboard.writeText(url);
+    btn.textContent = 'Link Copied';
+  } catch (e) { btn.textContent = 'Copy Failed'; }
+  setTimeout(() => btn.textContent = 'Copy Share Link', 2000);
+};
+
+// ---------- save image ----------
+async function toDataUrl(url) {
+  const blob = await (await fetch(url)).blob();
+  return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+}
+$('#pngBtn').onclick = async () => {
+  const btn = $('#pngBtn'); btn.textContent = 'Saving...';
+  try {
+    const m = M(), clone = svg.cloneNode(true);
+    clone.setAttribute('viewBox', `0 0 ${m.w} ${m.h}`);
+    clone.setAttribute('width', m.w); clone.setAttribute('height', m.h);
+    clone.querySelector('#gLive').remove();
+    const cache = {};
+    for (const im of clone.querySelectorAll('image')) {
+      const u = im.getAttribute('href');
+      cache[u] = cache[u] || await toDataUrl(new URL(u, location.href).href);
+      im.setAttribute('href', cache[u]);
+    }
+    const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    const pic = new Image();
+    await new Promise((ok, bad) => { pic.onload = ok; pic.onerror = bad; pic.src = src; });
+    const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+    c.getContext('2d').drawImage(pic, 0, 0);
+    const a = document.createElement('a');
+    a.download = `relay-board-${mapId}.png`; a.href = c.toDataURL('image/png'); a.click();
+    btn.textContent = 'Save Image';
+  } catch (e) { btn.textContent = 'Save Failed'; setTimeout(() => btn.textContent = 'Save Image', 2000); }
+};
+
+// ---------- start ----------
+async function start() {
+  load();
+  buildSwatches();
+  try {
+    const list = await (await fetch('../voyagers.json', {cache: 'no-cache'})).json();
+    voyagers = list.map((v) => ({id: v.id, name: v.name, cls: v.cls})).sort((a, b) => a.name.localeCompare(b.name));
+    vyById = Object.fromEntries(voyagers.map((v) => [v.id, v]));
+  } catch (e) { voyagers = []; }
+  renderChips();
+  const h = location.hash.match(/#b=([\w-]+)/);
+  if (h) {
+    try {
+      const got = await decodeBoard(h[1]);
+      mapId = got.id; boards[mapId] = got.board;
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+  }
+  selectMap(mapId);
+  setTool('move');
+}
+addEventListener('resize', () => { if (view) fit(); });
+start();
+</script>
+</body>
+</html>
