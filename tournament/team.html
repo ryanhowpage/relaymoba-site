@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your Team · Ryan's Relay Tournament</title>
+<link rel="icon" href="../assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="signup.css">
+</head>
+<body>
+<nav aria-label="Main"><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a>
+  <div class="links">
+    <a href="./">Tournament</a>
+    <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+  </div>
+</div></nav>
+
+<main class="band hero"><div class="wrap" style="max-width:860px">
+  <div id="notice" class="panel notice" hidden></div>
+  <div id="page" hidden>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+      <h1 id="tt"></h1><span id="status"></span>
+    </div>
+    <p class="lead" id="phase"></p>
+
+    <section class="panel" id="checkin-box" style="margin-top:22px" hidden>
+      <h3>Check-in</h3>
+      <p class="lead" id="checkin-text"></p>
+      <div class="btns"><button class="btn pri" id="checkin" type="button">Check In</button></div>
+    </section>
+
+    <section class="panel" style="margin-top:22px">
+      <form id="form" novalidate>
+        <h3>Team</h3>
+        <div class="row2">
+          <div class="f"><label for="tname">Team name</label><input type="text" id="tname" maxlength="24" autocomplete="off"><span class="hint">3 to 20 characters, shown in game</span><span class="err" id="e-tname"></span></div>
+          <div class="f"><label for="tag">Tag</label><input type="text" id="tag" maxlength="4" autocomplete="off" autocapitalize="characters"><span class="hint">2 to 4, A to Z, 0 to 9</span><span class="err" id="e-tag"></span></div>
+        </div>
+        <h3>Roster</h3>
+        <p class="hint" id="lock-hint" style="margin-bottom:8px">Edit until roster lock, 1 week before the event. After that, ask an admin on Discord for an emergency sub.</p>
+        <table class="rt"><thead><tr><th>Slot</th><th>IGN</th><th>Discord username</th></tr></thead><tbody id="roster"></tbody></table>
+        <div class="btns">
+          <button class="btn pri" id="save" type="submit">Save Changes</button>
+          <button class="btn danger" id="withdraw" type="button">Withdraw Team</button>
+        </div>
+        <div id="result" aria-live="polite"></div>
+      </form>
+    </section>
+  </div>
+</div></main>
+
+<dialog id="confirm">
+  <h3>Withdraw your team?</h3>
+  <p class="lead">Your berth or waitlist place goes to the next team, and you can't undo this. You can register again later if signups are still open.</p>
+  <div class="btns"><button class="btn danger" id="yes" type="button">Withdraw Team</button><button class="btn sec" id="no" type="button">Keep My Team</button></div>
+</dialog>
+
+<footer><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
+  <span>Keep this page's link private: anyone with it can edit your team.</span>
+</div></footer>
+
+<script src="signup.js"></script>
+<script>
+{
+  const [id, token] = location.hash.slice(1).split(".");
+  let ev = null, team = null, taken = emptyTaken();
+
+  function notice(title, text) {
+    $("page").hidden = true; $("notice").hidden = false;
+    $("notice").innerHTML = `<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns" style="justify-content:center"><a class="btn sec" href="./">Tournament Page</a></div>`;
+  }
+
+  function render() {
+    $("notice").hidden = true; $("page").hidden = false;
+    $("tt").innerHTML = `${esc(team.name)} <span style="color:var(--dim);font-size:.5em">[${esc(team.tag)}]</span>`;
+    $("status").innerHTML = team.status === "berth"
+      ? `<span class="chip c">Berth ${team.position} of ${ev.cap}${team.checked_in ? " · checked in" : ""}</span>`
+      : `<span class="chip g">Waitlist #${team.position}${team.checked_in ? " · checked in as standby" : ""}</span>`;
+    $("phase").textContent = phaseText(ev);
+    const editable = ev.phase === "open";
+    for (const el of $("form").querySelectorAll("input")) el.disabled = !editable;
+    $("save").hidden = !editable;
+    $("lock-hint").textContent = editable
+      ? `Edit until roster lock (${when(ev.deadline)}). Your signup place stays the same.`
+      : "Rosters are locked. Ask an admin on Discord for an emergency sub.";
+    $("withdraw").hidden = ev.phase === "final" || ev.phase === "started";
+    const ci = ev.phase === "checkin" || ev.phase === "locked";
+    $("checkin-box").hidden = !ci;
+    if (ci) {
+      $("checkin").hidden = ev.phase !== "checkin" || team.checked_in;
+      $("checkin-text").textContent = team.checked_in
+        ? "You're checked in. See you on the server."
+        : ev.phase === "checkin"
+          ? (team.status === "berth" ? `Check in before ${when(ev.first_match)} to keep your berth.` : `Check in before ${when(ev.first_match)} to be on standby for a berth.`)
+          : `Check-in opens ${when(ev.checkin_opens)}, 1 hour before the first match.`;
+    }
+  }
+
+  async function load() {
+    if (!/^T[0-9a-f]{8}$/.test(id || "") || !token) return notice("This link isn't complete", "Use the full edit link you saved when you registered. Lost it? Ask an admin on Discord.");
+    try {
+      [ev, team] = await Promise.all([api("GET", "/v1/event"), api("GET", `/v1/teams/${id}`, undefined, token)]);
+      const {teams} = await api("GET", "/v1/teams");
+      taken = emptyTaken();
+      for (const t of teams) if (t.id !== id) { taken.names.add(t.name.toLowerCase()); taken.tags.add(t.tag); for (const p of t.players) taken.igns.add(p.toLowerCase()); }
+    } catch (err) {
+      return notice(err.status === 403 || err.status === 404 ? "Team not found" : "Something went wrong",
+        err.status === 403 || err.status === 404 ? "This link doesn't match an active team. It may have withdrawn." : err.message);
+    }
+    fill(team); render();
+  }
+
+  rosterRows($("roster"));
+  $("form").addEventListener("input", () => validate(false, taken));
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validate(true, taken)) { $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">Fix the marked fields</h3></div>`; return; }
+    $("save").disabled = true;
+    try {
+      team = await api("PUT", `/v1/teams/${id}`, collect(), token);
+      fill(team); render();
+      $("result").innerHTML = `<div class="result"><h3>Saved</h3></div>`;
+    } catch (err) {
+      if (!showServerError(err)) $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`;
+    } finally { $("save").disabled = false; }
+  });
+  $("checkin").addEventListener("click", async () => {
+    $("checkin").disabled = true;
+    try { team = await api("POST", `/v1/teams/${id}/checkin`, undefined, token); render(); }
+    catch (err) { $("checkin-text").textContent = err.message; }
+    finally { $("checkin").disabled = false; }
+  });
+  $("withdraw").addEventListener("click", () => $("confirm").showModal());
+  $("no").addEventListener("click", () => $("confirm").close());
+  $("yes").addEventListener("click", async () => {
+    $("yes").disabled = true;
+    try { await api("DELETE", `/v1/teams/${id}`, undefined, token); $("confirm").close(); notice("Your team has withdrawn", "Thanks for letting us know. Your place went to the next team."); }
+    catch (err) { $("confirm").close(); $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`; }
+    finally { $("yes").disabled = false; }
+  });
+  addEventListener("hashchange", () => location.reload());
+  load();
+}
+</script>
+</body>
+</html>
