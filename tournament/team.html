@@ -39,7 +39,11 @@
         <h3>Team</h3>
         <div class="row2">
           <div class="f"><label for="tname">Team name</label><input type="text" id="tname" maxlength="24" autocomplete="off"><span class="hint">3 to 20 characters, shown in game</span><span class="err" id="e-tname"></span></div>
-          <div class="f"><label for="tag">Tag</label><input type="text" id="tag" maxlength="4" autocomplete="off" autocapitalize="characters"><span class="hint">2 to 4, A to Z, 0 to 9</span><span class="err" id="e-tag"></span></div>
+          <div class="f"><label for="tag">Tri code</label><input type="text" id="tag" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="TSM"><span class="hint">Your team's short code: usually 3 letters or digits, like TSM, 100T or C9</span><span class="err" id="e-tag"></span></div>
+        </div>
+        <div class="row2">
+          <div class="f"><label for="color">Team color</label><div class="colorrow"><input type="color" id="colorpick" value="#4fc3f7" aria-label="Pick team color"><input type="text" id="color" maxlength="7" autocomplete="off" placeholder="#4FC3F7" spellcheck="false"></div><span class="hint">Hex code, like #4FC3F7</span><span class="err" id="e-color"></span></div>
+          <div class="f"><label for="logo">Logo</label><div class="logorow"><img id="logo-prev" alt="" hidden><input type="file" id="logo" accept="image/png,image/jpeg"></div><span class="hint" id="logo-hint">Square PNG or JPG, 512×512 recommended (256 to 2048), 1 MB max. Transparent PNG looks best. You can add it later, until roster lock.</span><span class="err" id="e-logo"></span></div>
         </div>
         <h3>Roster</h3>
         <p class="hint" id="lock-hint" style="margin-bottom:8px">Edit until roster lock, 1 week before the event. After that, ask an admin on Discord for an emergency sub.</p>
@@ -78,7 +82,8 @@
 
   function render() {
     $("notice").hidden = true; $("page").hidden = false;
-    $("tt").innerHTML = `${esc(team.name)} <span style="color:var(--dim);font-size:.5em">[${esc(team.tag)}]</span>`;
+    $("tt").innerHTML = `${team.logo ? `<img src="${esc(API + team.logo)}" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:contain;vertical-align:middle;margin-right:12px;background:var(--deck2)">` : ""}<span class="swatch" style="background:${esc(team.color)}"></span>${esc(team.name)} <span style="color:var(--dim);font-size:.5em">[${esc(team.tricode)}]</span>`;
+    $("logo-hint").textContent = team.logo ? "Upload a new file to replace your logo. Square PNG or JPG, 512×512 recommended, 1 MB max." : "No logo yet. Square PNG or JPG, 512×512 recommended (256 to 2048), 1 MB max. Add it before roster lock.";
     $("status").innerHTML = team.status === "berth"
       ? `<span class="chip c">Berth ${team.position} of ${ev.cap}${team.checked_in ? " · checked in" : ""}</span>`
       : `<span class="chip g">Waitlist #${team.position}${team.checked_in ? " · checked in as standby" : ""}</span>`;
@@ -108,7 +113,7 @@
       [ev, team] = await Promise.all([api("GET", "/v1/event"), api("GET", `/v1/teams/${id}`, undefined, token)]);
       const {teams} = await api("GET", "/v1/teams");
       taken = emptyTaken();
-      for (const t of teams) if (t.id !== id) { taken.names.add(t.name.toLowerCase()); taken.tags.add(t.tag); for (const p of t.players) taken.igns.add(p.toLowerCase()); }
+      for (const t of teams) if (t.id !== id) { taken.names.add(t.name.toLowerCase()); taken.tags.add(t.tricode); for (const p of t.players) taken.igns.add(p.toLowerCase()); }
     } catch (err) {
       return notice(err.status === 403 || err.status === 404 ? "Team not found" : "Something went wrong",
         err.status === 403 || err.status === 404 ? "This link doesn't match an active team. It may have withdrawn." : err.message);
@@ -116,7 +121,7 @@
     fill(team); render();
   }
 
-  rosterRows($("roster"));
+  rosterRows($("roster")); wireColor(); wireLogo();
   $("form").addEventListener("input", () => validate(false, taken));
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -124,6 +129,8 @@
     $("save").disabled = true;
     try {
       team = await api("PUT", `/v1/teams/${id}`, collect(), token);
+      const file = $("logo").files[0];
+      if (file) { team = await uploadLogo(id, token, file); $("logo").value = ""; }
       fill(team); render();
       $("result").innerHTML = `<div class="result"><h3>Saved</h3></div>`;
     } catch (err) {

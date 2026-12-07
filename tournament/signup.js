@@ -51,9 +51,9 @@ function teamErr(v, taken) {
   return "";
 }
 function tagErr(v, taken) {
-  const s = v.trim().toUpperCase(); if (!s) return "Enter a tag.";
-  if (!/^[A-Z0-9]{2,4}$/.test(s)) return "2 to 4 letters or digits.";
-  if (taken.tags.has(s)) return "That tag is taken.";
+  const s = v.trim().toUpperCase(); if (!s) return "Enter a tri code.";
+  if (!/^[A-Z0-9]{2,4}$/.test(s)) return "Use 3 letters or digits (2 to 4 allowed), like TSM, 100T or C9.";
+  if (taken.tags.has(s)) return "Another team already has that tri code.";
   return "";
 }
 function ignErr(v, i, prev, taken) {
@@ -73,6 +73,45 @@ function dcErr(v, ign, prev) {
   return "";
 }
 
+function colorErr(v) {
+  let s = v.trim().toUpperCase(); if (!s) return "Pick a team color.";
+  if (!s.startsWith("#")) s = "#" + s;
+  return /^#[0-9A-F]{6}$/.test(s) ? "" : "Use a hex code like #4FC3F7.";
+}
+const normColor = v => { let s = v.trim().toUpperCase(); return s.startsWith("#") ? s : "#" + s; };
+
+// Keeps the color picker and the hex box in step.
+function wireColor() {
+  $("colorpick").addEventListener("input", () => { $("color").value = $("colorpick").value.toUpperCase(); $("color").dispatchEvent(new Event("input", {bubbles: true})); });
+  $("color").addEventListener("input", () => { if (!colorErr($("color").value)) $("colorpick").value = normColor($("color").value).toLowerCase(); });
+}
+
+// Logo checks before upload (the server checks again). Resolves "" when fine.
+function logoErr(file) {
+  return new Promise(resolve => {
+    if (!file) return resolve("");
+    if (!["image/png", "image/jpeg"].includes(file.type)) return resolve("Use a PNG or JPG.");
+    if (file.size > 1024 * 1024) return resolve(`Logos can be 1 MB at most (this one is ${(file.size / 1048576).toFixed(1)} MB).`);
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      resolve(w !== h ? `Logos must be square (this one is ${w}×${h}).` : w < 256 || w > 2048 ? `Logos must be 256×256 to 2048×2048 (this one is ${w}×${h}).` : "");
+      $("logo-prev").src = url; $("logo-prev").hidden = false;
+    };
+    img.onerror = () => resolve("That file doesn't open as an image.");
+    img.src = url;
+  });
+}
+
+async function uploadLogo(id, token, file) {
+  let res;
+  try { res = await fetch(`${API}/v1/teams/${id}/logo`, {method: "PUT", headers: {"Content-Type": file.type, Authorization: "Bearer " + token}, body: file}); }
+  catch (_) { throw new Error("Can't reach the signup server to upload the logo."); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || `Error ${res.status}`); e.field = "logo"; throw e; }
+  return data;
+}
+
 function setErr(id, msg) {
   const e = $("e-" + id), inp = $(id);
   if (e) e.textContent = msg;
@@ -86,6 +125,8 @@ function validate(show, taken) {
   const mark = (id, msg) => { if (show || $(id).value) ok = setErr(id, msg) && ok; else { setErr(id, ""); ok = ok && !msg; } };
   mark("tname", teamErr($("tname").value, taken));
   mark("tag", tagErr($("tag").value, taken));
+  mark("color", colorErr($("color").value));
+  if ($("e-logo").textContent) ok = false;
   const igns = [], dcs = [];
   for (let i = 0; i < 7; i++) {
     const iv = $("ign" + i).value, dv = $("dc" + i).value;
@@ -104,11 +145,13 @@ function collect() {
     const ign = collapse($("ign" + i).value);
     if (ign) players.push({ign, discord: $("dc" + i).value.trim().toLowerCase().replace(/^@/, "")});
   }
-  return {name: collapse($("tname").value), tag: $("tag").value.trim().toUpperCase(), players};
+  return {name: collapse($("tname").value), tricode: $("tag").value.trim().toUpperCase(), color: normColor($("color").value), players};
 }
 
 function fill(team) {
-  $("tname").value = team.name; $("tag").value = team.tag;
+  $("tname").value = team.name; $("tag").value = team.tricode;
+  $("color").value = team.color; if (team.color) $("colorpick").value = team.color.toLowerCase();
+  if (team.logo) { $("logo-prev").src = API + team.logo; $("logo-prev").hidden = false; }
   for (let i = 0; i < 7; i++) {
     const p = team.players[i] || {};
     $("ign" + i).value = p.ign || ""; $("dc" + i).value = p.discord || "";
@@ -119,9 +162,17 @@ function fill(team) {
 function showServerError(err) {
   if (!err.field) return false;
   const m = /^players\.(\d+)\.(ign|discord)$/.exec(err.field);
-  const id = err.field === "name" ? "tname" : err.field === "tag" ? "tag" : m ? (m[2] === "ign" ? "ign" : "dc") + m[1] : null;
+  const id = err.field === "name" ? "tname" : err.field === "tricode" ? "tag" : err.field === "color" ? "color" : err.field === "logo" ? "logo" : m ? (m[2] === "ign" ? "ign" : "dc") + m[1] : null;
   if (!id || !$(id)) return false;
   setErr(id, err.message); $(id).focus(); return true;
+}
+
+function wireLogo() {
+  $("logo").addEventListener("change", async () => {
+    const f = $("logo").files[0];
+    if (!f) { $("logo-prev").hidden = true; setErr("logo", ""); return; }
+    setErr("logo", await logoErr(f));
+  });
 }
 
 function emptyTaken() { return {names: new Set(), tags: new Set(), igns: new Set()}; }
