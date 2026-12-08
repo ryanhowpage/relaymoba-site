@@ -135,15 +135,6 @@ nav .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10
 #tdlg video{display:block;width:100%;aspect-ratio:16/9;background:#000}
 #tdlg .x{position:absolute;top:8px;right:8px;z-index:2;background:rgba(10,12,26,.8);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;min-width:44px;min-height:44px;font:600 18px Inter,sans-serif;cursor:pointer}
 /* patch notes */
-.notes{margin-top:28px;display:grid;gap:12px}
-.note{background:var(--deck);border:1px solid var(--line);border-radius:12px}
-.note summary{cursor:pointer;list-style:none;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;padding:16px 20px;min-height:44px}
-.note summary::-webkit-details-marker{display:none}
-.note summary::after{content:"+";margin-left:auto;font:600 20px Inter;color:var(--dim)}
-.note[open] summary::after{content:"–"}
-.note time{font-size:14px;color:var(--cyan);white-space:nowrap;font-weight:600}
-.note h3{font-size:19px}
-.note ul{margin:0;padding:0 24px 18px 40px;color:var(--body);font-size:15px;display:grid;gap:8px}
 /* discord */
 .discord{background:radial-gradient(ellipse 50% 90% at 85% 50%,rgba(88,101,242,.35),transparent 70%),var(--deck);border-block:1px solid var(--line)}
 .discord .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
@@ -158,6 +149,7 @@ footer .brand{font-size:17px;color:var(--ink)}
 @media(max-width:600px){.links a:not(.btn){display:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border:0}.facts div{border-top:1px solid var(--line)}.mode{display:flex}.mode img{aspect-ratio:16/9}.dhead{grid-template-columns:96px minmax(0,1fr)}.dhead img{width:96px;height:130px}.discord .wrap{grid-template-columns:minmax(0,1fr)}.discord img{justify-self:start}.sound{top:16px;bottom:auto}.mock{margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 </style>
+<link rel="stylesheet" href="assets/patch-notes.css">
 </head>
 <body>
 <nav aria-label="Main">
@@ -169,7 +161,7 @@ footer .brand{font-size:17px;color:var(--ink)}
       <a href="codex/builds.html">Build Creator</a>
       <a href="board/">Strategy Board</a>
       <a href="#coming-soon">Coming Soon!</a>
-      <a href="#patch-notes">Patch Notes</a>
+      <a href="patch-notes/">Patch Notes</a>
       <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
       <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
     </div>
@@ -258,6 +250,7 @@ footer .brand{font-size:17px;color:var(--ink)}
     <h2>Patch Notes</h2>
     <p class="lead">Every fix, feature and balance change, straight from the in-game notes.</p>
     <div class="notes" id="notes"></div>
+    <div class="cta"><a class="btn sec" href="patch-notes/">All patch notes</a></div>
   </div>
 </section>
 
@@ -279,12 +272,14 @@ footer .brand{font-size:17px;color:var(--ink)}
     <a href="#the-codex">The Codex</a>
     <a href="codex/builds.html">Build Creator</a>
     <a href="board/">Strategy Board</a>
+    <a href="patch-notes/">Patch Notes</a>
     <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
     <a href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
     <span class="mock">© 2026 Ryan's Relay</span>
   </div>
 </footer>
 
+<script src="assets/patch-notes.js"></script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -303,10 +298,7 @@ const SMALL=new Set(['a','an','the','and','but','or','nor','for','so','yet','as'
 const tc=t=>String(t??'').split(' ').map((w,i,a)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&i<a.length-1&&SMALL.has(lw)&&!/[:]$/.test(a[i-1]))return lw;return /^[a-z]/.test(w)?w[0].toUpperCase()+w.slice(1):w}).join(' ');
 const fmt=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 fetch('voyagers.json').then(r=>r.json()).then(v=>{if(Array.isArray(v)&&v.length)document.getElementById('vcount').textContent=v.length}).catch(()=>{});
-fetch('patch-notes.json').then(r=>r.json()).then(d=>{
-  const days=[];for(const e of d){let g=days[days.length-1];if(!g||g.date!==e.date){g={date:e.date,notes:[]};days.push(g)}const ns=(e.notes||[]).filter(Boolean);g.notes.push(...(ns.length?ns:(e.title?[e.title]:[])))}
-  document.getElementById('notes').innerHTML=days.map((g,i)=>`<details class="note"${i<1?' open':''}><summary><time datetime="${esc(g.date)}">${esc(fmt(g.date))}</time><h3>${g.notes.length} ${g.notes.length===1?'Change':'Changes'}</h3></summary><ul>${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`).join('');
-}).catch(()=>{document.getElementById('notes').textContent='Patch notes could not load.'});
+PatchNotes.load(document.getElementById('notes'),{limit:3});
 }
 </script>
 </body>

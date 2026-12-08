@@ -100,6 +100,8 @@ jobs:
           python tools/codex/build_codex.py game /tmp/codex_kits.json
           echo "${{ steps.main.outputs.sha }}" > .game-main-sha
           rm -rf game
+          # Regroup the patch notes with the new roster and item names.
+          python tools/update_patch_notes.py
 
       - name: Commit if anything changed
         run: |
