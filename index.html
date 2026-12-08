@@ -169,7 +169,7 @@ footer .brand{font-size:17px;color:var(--ink)}
       <a href="codex/builds.html">Build Creator</a>
       <a href="board/">Strategy Board</a>
       <a href="#coming-soon">Coming Soon!</a>
-      <a href="#patch-notes">Patch Notes</a>
+      <a href="patch-notes/">Patch Notes</a>
       <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
       <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
     </div>
@@ -258,6 +258,7 @@ footer .brand{font-size:17px;color:var(--ink)}
     <h2>Patch Notes</h2>
     <p class="lead">Every fix, feature and balance change, straight from the in-game notes.</p>
     <div class="notes" id="notes"></div>
+    <div class="cta"><a class="btn sec" href="patch-notes/">All patch notes, LIVE and DEV</a></div>
   </div>
 </section>
 
@@ -279,6 +280,7 @@ footer .brand{font-size:17px;color:var(--ink)}
     <a href="#the-codex">The Codex</a>
     <a href="codex/builds.html">Build Creator</a>
     <a href="board/">Strategy Board</a>
+    <a href="patch-notes/">Patch Notes</a>
     <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
     <a href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
     <span class="mock">© 2026 Ryan's Relay</span>
@@ -305,7 +307,7 @@ const fmt=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateSt
 fetch('voyagers.json').then(r=>r.json()).then(v=>{if(Array.isArray(v)&&v.length)document.getElementById('vcount').textContent=v.length}).catch(()=>{});
 fetch('patch-notes.json').then(r=>r.json()).then(d=>{
   const days=[];for(const e of d){let g=days[days.length-1];if(!g||g.date!==e.date){g={date:e.date,notes:[]};days.push(g)}const ns=(e.notes||[]).filter(Boolean);g.notes.push(...(ns.length?ns:(e.title?[e.title]:[])))}
-  document.getElementById('notes').innerHTML=days.map((g,i)=>`<details class="note"${i<1?' open':''}><summary><time datetime="${esc(g.date)}">${esc(fmt(g.date))}</time><h3>${g.notes.length} ${g.notes.length===1?'Change':'Changes'}</h3></summary><ul>${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`).join('');
+  document.getElementById('notes').innerHTML=days.slice(0,3).map((g,i)=>`<details class="note"${i<1?' open':''}><summary><time datetime="${esc(g.date)}">${esc(fmt(g.date))}</time><h3>${g.notes.length} ${g.notes.length===1?'Change':'Changes'}</h3></summary><ul>${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`).join('');
 }).catch(()=>{document.getElementById('notes').textContent='Patch notes could not load.'});
 }
 </script>
