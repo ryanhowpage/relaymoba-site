@@ -1,8 +1,8 @@
 name: Update site from the game's main branch
 
-# Hourly: refreshes LIVE and DEV patch notes, and when main has new commits, rebuilds the
+# Hourly: refreshes patch notes, and when main has new commits, rebuilds the
 # Voyager list (kit text from the game itself, via Godot) plus portraits and
-# ability icons, and the Item Codex, Voyager Codex and Build Creator pages. Everything else uses main (LIVE) content only.
+# ability icons, and the Item Codex, Voyager Codex and Build Creator pages. Only main (LIVE) content is used.
 
 on:
   schedule:
@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Pull the latest LIVE and DEV patch notes
+      - name: Pull the latest main patch notes
         run: python tools/update_patch_notes.py
 
       - name: Has main changed?
@@ -100,6 +100,8 @@ jobs:
           python tools/codex/build_codex.py game /tmp/codex_kits.json
           echo "${{ steps.main.outputs.sha }}" > .game-main-sha
           rm -rf game
+          # Regroup the patch notes with the new roster and item names.
+          python tools/update_patch_notes.py
 
       - name: Commit if anything changed
         run: |
