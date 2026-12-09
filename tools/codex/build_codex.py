@@ -294,7 +294,8 @@ for cid, c in champs.items():
     ab = []
     for a in kit["abilities"]:
         k = a["key"].lower()
-        ab.append(dict(a, icon=icon(f"{ART}/abilities/{cid}_c{k}.png", 64) or icon(f"{ART}/abilities/{cid}_{k}.png", 64)))
+        ab.append(dict(a, icon=icon(f"{ART}/abilities/{cid}_c{k}.png", 64) or icon(f"{ART}/abilities/{cid}_{k}.png", 64)
+                          or icon(f"{ART}/abilities/{cid}_{k}1.png", 64)))
     pas = dict(kit["passive"], icon=icon(f"{ART}/abilities/{cid}_passive.png", 64)) if kit["passive"] else None
     tal = [{"lvl": t.get("level"), "opts": [[o.get("display_name", ""), o.get("description", "")] for o in t.get("options", [])]}
            for t in c.get("talents", []) if isinstance(t, dict)]

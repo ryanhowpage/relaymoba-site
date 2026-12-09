@@ -69,7 +69,10 @@ for c in sorted(kits, key=lambda c: s(c.get("name")).lower()):
     save_png(os.path.join(GAME, "art/portraits", vid + ".png"), os.path.join(OUT, vid + "-portrait.png"), 128)
     for slot in ("passive", "q", "w", "e", "r"):
         key = "P" if slot == "passive" else slot.upper()
-        save_png(os.path.join(GAME, "art/abilities", "%s_%s.png" % (vid, slot)), os.path.join(OUT, "%s-%s.png" % (vid, key)), 64)
+        dst = os.path.join(OUT, "%s-%s.png" % (vid, key))
+        # Form-swap kits (The Drone Druid's broods) name their icons <slot>1, <slot>2, ...
+        if not save_png(os.path.join(GAME, "art/abilities", "%s_%s.png" % (vid, slot)), dst, 64):
+            save_png(os.path.join(GAME, "art/abilities", "%s_%s1.png" % (vid, slot)), dst, 64)
 
 # Site-side fixes for art that is out of date in the game repo: any file in
 # tools/overrides/ (named like assets/v/, e.g. astronaut-portrait.png) wins.
