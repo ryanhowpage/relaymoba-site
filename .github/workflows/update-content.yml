@@ -102,6 +102,8 @@ jobs:
           rm -rf game
           # Regroup the patch notes with the new roster and item names.
           python tools/update_patch_notes.py
+          # Put the new Voyager count in the page text and share preview.
+          python tools/update_counts.py
 
       - name: Commit if anything changed
         run: |
