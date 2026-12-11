@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Delta Cup Signup · Ryan's Relay</title>
+<meta name="description" content="Register your team for The Delta Cup, the Ryan's Relay March 2027 tournament: 12 teams across The Delta, The Spire and Relay Prime.">
+<link rel="icon" href="../assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="signup.css">
+</head>
+<body>
+<nav aria-label="Main"><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a>
+  <div class="links">
+    <a href="../#modes">Modes</a>
+    <a href="../#the-codex">The Codex</a>
+    <a href="../codex/builds.html">Build Creator</a>
+    <a href="../#patch-notes">Patch Notes</a>
+    <a href="./" aria-current="page">Tournament</a>
+    <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+  </div>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+  <h1 id="title">The Delta Cup: team signup</h1>
+  <p class="lead">March 2027. Twelve teams. Every map. Register a roster of 5 to 7 players and your team takes a berth. Server: Chicago.</p>
+  <div class="stages">
+    <div class="stage"><b>Stage 1 · The Delta</b>3v3v3 group stage, 4 rounds, 3 players per game</div>
+    <div class="stage"><b>Play-in · The Spire</b>Last chance Bo3, 5v5, for seed 8</div>
+    <div class="stage"><b>Stage 2 · Relay Prime</b>5v5 double elimination, Bo3, final Bo5</div>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="bh">
+      <h3 id="bh">Berths</h3>
+      <div class="count" id="count">…</div>
+      <div class="berths" id="berths"></div>
+      <div class="orbit" id="orbit"></div>
+      <ul class="facts">
+        <li id="phase"></li>
+        <li><b>Signups close and rosters lock</b> 1 week before the event · <b>Patch freeze</b> 1 week before</li>
+        <li><b>A berth is taken</b> when a full roster (5+) registers, in signup order. Later teams join the waitlist and move up if a team withdraws.</li>
+        <li><b>Check-in</b> 1 hour before the first match. Teams that miss it give their berth to the next checked-in waitlist team.</li>
+        <li><b>Subs</b> can swap in between games.</li>
+        <li><b>Stage 1 groups</b> are a random draw of the 12 checked-in teams, made after check-in.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="rh">
+      <div id="notice" class="notice" hidden></div>
+      <form id="form" novalidate hidden>
+        <h3 id="rh">1 · Team</h3>
+        <div class="row2">
+          <div class="f"><label for="tname">Team name</label><input type="text" id="tname" maxlength="24" autocomplete="off"><span class="hint">3 to 20 characters, shown in game. Letters, digits, spaces, - _ . ' &amp;</span><span class="err" id="e-tname"></span></div>
+          <div class="f"><label for="tag">Tri code</label><input type="text" id="tag" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="TSM"><span class="hint">Your team's short code: usually 3 letters or digits, like TSM, 100T or C9</span><span class="err" id="e-tag"></span></div>
+        </div>
+        <div class="row2">
+          <div class="f"><label for="color">Team color</label><div class="colorrow"><input type="color" id="colorpick" value="#4fc3f7" aria-label="Pick team color"><input type="text" id="color" maxlength="7" autocomplete="off" placeholder="#4FC3F7" spellcheck="false"></div><span class="hint">Hex code, like #4FC3F7</span><span class="err" id="e-color"></span></div>
+          <div class="f"><label for="logo">Logo</label><div class="logorow"><img id="logo-prev" alt="" hidden><input type="file" id="logo" accept="image/png,image/jpeg"></div><span class="hint" id="logo-hint">Square PNG or JPG, 512×512 recommended (256 to 2048), 1 MB max. Transparent PNG looks best. You can add it later, until roster lock.</span><span class="err" id="e-logo"></span></div>
+        </div>
+        <h3>2 · Roster</h3>
+        <p class="hint" style="margin-bottom:8px">5 players required, up to 2 subs. Player 1 is the captain. IGN is the in-game name they play under; Discord is how admins reach them.</p>
+        <table class="rt"><thead><tr><th>Slot</th><th>IGN</th><th>Discord username</th></tr></thead><tbody id="roster"></tbody></table>
+        <label class="check"><input type="checkbox" id="rules"> <span>I've read the tournament rules, and every player on this roster agreed to join.</span></label>
+        <span class="err" id="e-rules"></span>
+        <div class="btns"><button class="btn pri" id="submit" type="submit">Register Team</button></div>
+        <div id="result" aria-live="polite"></div>
+      </form>
+    </section>
+  </div>
+</div></header>
+
+<section class="band" style="background:var(--deck)"><div class="wrap">
+  <h2>Registered teams</h2>
+  <div class="teams" id="teams"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
+  <span>relaymoba.com</span>
+  <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+  <span>Lost your edit link? Ask an admin on Discord.</span>
+</div></footer>
+
+<script src="signup.js"></script>
+<script>
+{
+  let ev = null, teams = [], taken = emptyTaken(), busy = false;
+
+  function render() {
+    const cap = ev ? ev.cap : 12;
+    const berth = teams.filter(t => t.status === "berth"), wait = teams.filter(t => t.status === "waitlist");
+    $("count").innerHTML = `${berth.length} <small>of ${cap} berths taken</small>`;
+    let h = "";
+    for (let i = 0; i < cap; i++) h += berth[i] ? `<div class="berth full" style="border-color:${esc(berth[i].color || "")}">${esc(berth[i].name)}</div>` : `<div class="berth">Open</div>`;
+    $("berths").innerHTML = h;
+    $("orbit").innerHTML = "Waitlist: " + (wait.length ? wait.map(t => `<span class="chip g">#${t.position} ${esc(t.name)}</span>`).join("") : "empty");
+    $("phase").textContent = ev ? phaseText(ev) : "";
+    $("teams").innerHTML = teams.length
+      ? teams.map(t => `<div class="tc" style="border-left:4px solid ${esc(t.color || "var(--line)")}">${t.logo ? `<img class="tlogo" src="${esc(API + t.logo)}" alt="">` : ""}<b>${esc(t.name)}</b> <span style="color:var(--dim)">[${esc(t.tricode)}]</span><p>${t.size} players · ${t.status === "berth" ? "berth " + t.position : "waitlist #" + t.position}${t.checked_in ? " · checked in" : ""}</p></div>`).join("")
+      : `<p class="empty">No teams yet. Be the first.</p>`;
+    taken = emptyTaken();
+    for (const t of teams) { taken.names.add(t.name.toLowerCase()); taken.tags.add(t.tricode); for (const p of t.players) taken.igns.add(p.toLowerCase()); }
+    const open = ev && ev.phase === "open";
+    $("form").hidden = !open; $("notice").hidden = open;
+    if (!open) $("notice").innerHTML = ev ? `<h3>${ev.phase === "not_open" || ev.phase === "upcoming" ? "Signups aren't open yet" : "Signups are closed"}</h3><p>${esc(phaseText(ev))}</p>` : "";
+    if (open) $("submit").textContent = berth.length >= cap ? "Join The Waitlist" : "Register Team";
+  }
+
+  async function load() {
+    try {
+      [ev, {teams}] = await Promise.all([api("GET", "/v1/event"), api("GET", "/v1/teams")]);
+      if (ev.event) $("title").textContent = `${ev.event}: team signup`;
+    } catch (err) {
+      ev = null; teams = [];
+      $("notice").hidden = false; $("form").hidden = true;
+      $("notice").innerHTML = `<h3>Signups open soon</h3><p>${esc(err.offline ? "Check back here or on Discord for the date." : err.message)}</p>`;
+      $("count").innerHTML = `0 <small>of 12 berths taken</small>`;
+      return;
+    }
+    render();
+  }
+
+  rosterRows($("roster")); wireColor(); wireLogo();
+  $("form").addEventListener("input", () => validate(false, taken));
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (busy) return;
+    const ok = validate(true, taken), rulesOk = $("rules").checked;
+    $("e-rules").textContent = rulesOk ? "" : "Tick this to register.";
+    if (!ok || !rulesOk) { $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">Fix the marked fields</h3></div>`; return; }
+    busy = true; $("submit").disabled = true; $("result").innerHTML = "";
+    try {
+      const t = await api("POST", "/v1/teams", collect());
+      const link = new URL(`team.html#${t.id}.${t.token}`, location.href).href;
+      const file = $("logo").files[0];
+      let logoNote = "";
+      if (file) {
+        try { await uploadLogo(t.id, t.token, file); }
+        catch (err) { logoNote = `<p style="color:var(--gold)">Your team is registered, but the logo didn't upload (${esc(err.message)}). Add it from your team page.</p>`; }
+      } else logoNote = `<p class="hint">No logo yet: add one from your team page before roster lock.</p>`;
+      $("form").reset(); rosterRows($("roster")); $("logo-prev").hidden = true; $("colorpick").value = "#4fc3f7";
+      $("result").innerHTML = `<div class="result"><h3>${esc(t.name)} ${t.status === "berth" ? "has berth " + t.position + " of " + ev.cap : "is on the waitlist at #" + t.position}</h3>
+        <p><b>Save this private edit link now.</b> It's the only way to change your roster, check in or withdraw. Don't share it outside your team.</p>
+        <span class="link" id="edit-link">${esc(link)}</span>
+        <div class="btns"><button class="btn sec" type="button" id="copy">Copy Link</button><a class="btn sec" href="${esc(link)}">Open Team Page</a></div>
+        <p class="hint" id="copied" aria-live="polite"></p>${logoNote}</div>`;
+      $("copy").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(link); $("copied").textContent = "Copied."; }
+        catch (_) { $("copied").textContent = "Copy didn't work here; select the link above instead."; }
+      });
+      try { [ev, {teams}] = await Promise.all([api("GET", "/v1/event"), api("GET", "/v1/teams")]); render(); } catch (_) {}
+    } catch (err) {
+      if (!showServerError(err)) $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`;
+      if (err.status === 409 && err.field) load();
+    } finally { busy = false; $("submit").disabled = false; }
+  });
+  load();
+}
+</script>
+</body>
+</html>
