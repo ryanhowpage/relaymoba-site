@@ -1,7 +1,7 @@
 // Shared code for the tournament signup pages (index.html and team.html).
-// The API is deploy/events/relay-events.py in the game repo.
-// Local testing: serve the site on localhost and run the API on port 7790.
-const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:7790" : "https://events.relaymoba.com";
+// The API is the /cup/ part of the account service (tools/accounts/cup.go in the game repo).
+// Local testing: serve the site on localhost and run the account service with --http 127.0.0.1:8080.
+const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8080/cup" : "https://accounts.relaymoba.com/cup";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
