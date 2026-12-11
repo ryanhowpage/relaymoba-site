@@ -1,0 +1,27 @@
+/* Patch notes cards (home page and /patch-notes/). Needs the site palette variables. */
+.notes{margin-top:22px;display:grid;gap:12px}
+.note{background:var(--deck);border:1px solid var(--line);border-radius:12px}
+.note.new{border-color:rgba(79,195,247,.55)}
+.note summary{cursor:pointer;list-style:none;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;padding:16px 52px 16px 20px;min-height:44px;position:relative}
+.note summary::-webkit-details-marker{display:none}
+.note summary::after{content:"+";position:absolute;right:20px;top:14px;font:600 20px Inter;color:var(--dim)}
+.note[open] summary::after{content:"–"}
+.note time{font-size:14px;color:var(--cyan);white-space:nowrap;font-weight:600}
+.note .cnt{font:700 19px 'Chakra Petch',Verdana,sans-serif}
+.note .sub{flex-basis:100%;color:var(--dim);font-size:14px}
+.note .tag{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#06121c;background:var(--cyan);border-radius:999px;padding:2px 9px;align-self:center}
+.note .body{padding:0 20px 14px}
+.note .sec{border-top:1px solid var(--line);padding:14px 0 6px}
+.note .sec h3{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);margin:0 0 10px}
+.note .sec.new h3{color:var(--gold)}
+.note .grp{margin:0 0 12px}
+.note h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 16px Inter,sans-serif;color:var(--ink)}
+.note h4 img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--deck2)}
+.note ul{margin:0;padding:0 0 0 22px;color:var(--body);font-size:15px;display:grid;gap:6px}
+.note .grp ul{padding-left:60px}
+.note .grp h4+ul{padding-left:60px}
+.note .grp:not(:has(h4)) ul{padding-left:22px}
+.note .lbl{color:var(--gold);font-weight:600}
+.note mark{background:rgba(255,200,87,.3);color:var(--ink);border-radius:3px}
+.empty{color:var(--dim);padding:24px 0}
+@media(max-width:600px){.note .grp ul,.note .grp h4+ul{padding-left:22px}}
