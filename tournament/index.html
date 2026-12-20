@@ -7,19 +7,23 @@
 <meta name="description" content="Register your team for The Delta Cup, the Ryan's Relay March 2027 tournament: 12 teams across The Delta, The Spire and Relay Prime.">
 <link rel="icon" href="../assets/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="signup.css">
+<link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-<nav aria-label="Main"><div class="wrap">
-  <a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a>
+<nav class="sitenav" aria-label="Main"><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="Ryan's Relay" width="157" height="32"></a>
   <div class="links">
-    <a href="../#modes">Modes</a>
-    <a href="../#the-codex">The Codex</a>
+    <a class="opt" href="../#modes">Modes</a>
+    <a href="../codex/voyagers.html">Voyagers</a>
+    <a href="../codex/items.html">Items</a>
     <a href="../codex/builds.html">Build Creator</a>
-    <a href="../#patch-notes">Patch Notes</a>
-    <a href="./" aria-current="page">Tournament</a>
-    <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+    <a class="opt" href="../board/">Strategy Board</a>
+    <a href="../patch-notes/">Patch Notes</a>
+    <a href="../tournament/" aria-current="page">Delta Cup</a>
+    <a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a>
+    <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
   </div>
 </div></nav>
 
@@ -77,11 +81,15 @@
   <div class="teams" id="teams"></div>
 </div></section>
 
-<footer><div class="wrap">
-  <a class="brand" href="../"><img src="../assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
+<footer class="sitefoot"><div class="wrap">
+  <a href="../"><img src="../assets/logo-lockup.svg" alt="Ryan's Relay" width="118" height="24"></a>
   <span>relaymoba.com</span>
+  <a href="../codex/voyagers.html">Voyagers</a>
+  <a href="../codex/items.html">Items</a>
+  <a href="../board/">Strategy Board</a>
   <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
   <span>Lost your edit link? Ask an admin on Discord.</span>
+  <span class="end">© 2026 Ryan's Relay</span>
 </div></footer>
 
 <script src="signup.js"></script>
