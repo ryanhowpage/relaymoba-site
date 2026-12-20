@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://relaymoba.com/assets/poster.jpg">
 <meta property="og:url" content="https://relaymoba.com/patch-notes/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* The station's changelog terminal: same deck palette and type as the home page.
    Search at the top, then one card per day, newest first (renderer: ../assets/patch-notes.js).
@@ -38,7 +38,7 @@ h1{font-size:clamp(34px,5vw,52px)}
 .lead{color:var(--body);max-width:62ch;margin:12px 0 0;font-size:17px}
 .bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:28px}
 .search{flex:1 1 220px;max-width:420px}
-.search input{width:100%;background:var(--deck);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;color:var(--ink);font:15px Inter,sans-serif}
+.search input{width:100%;background:var(--deck);border:1px solid var(--line);border-radius:6px;corner-shape:bevel;min-height:44px;padding:0 14px;color:var(--ink);font:15px Inter,sans-serif}
 .search input::placeholder{color:var(--dim)}
 .about{color:var(--dim);font-size:14px;margin-top:14px}
 footer{padding:36px max(5vw,16px);color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
@@ -46,22 +46,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;max-wi
 @media(max-width:600px){.links a:not(.btn){display:none}.search{max-width:none;margin-left:0}}
 </style>
 <link rel="stylesheet" href="../assets/patch-notes.css">
+<link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-<nav aria-label="Main">
-  <div class="wrap">
-    <a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a>
-    <div class="links">
-      <a href="../#modes">Modes</a>
-      <a href="../#the-codex">The Codex</a>
-      <a href="../codex/builds.html">Build Creator</a>
-      <a href="../board/">Strategy Board</a>
-      <a href="./" aria-current="page">Patch Notes</a>
-      <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
-      <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
-    </div>
+<nav class="sitenav" aria-label="Main"><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="Ryan's Relay" width="157" height="32"></a>
+  <div class="links">
+    <a class="opt" href="../#modes">Modes</a>
+    <a href="../codex/voyagers.html">Voyagers</a>
+    <a href="../codex/items.html">Items</a>
+    <a href="../codex/builds.html">Build Creator</a>
+    <a class="opt" href="../board/">Strategy Board</a>
+    <a href="../patch-notes/" aria-current="page">Patch Notes</a>
+    <a href="../tournament/">Delta Cup</a>
+    <a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a>
+    <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
   </div>
-</nav>
+</div></nav>
 
 <main>
   <div class="wrap">
@@ -74,16 +75,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;max-wi
   </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a class="brand" href="../"><img src="../assets/mark.png" alt="" width="26" height="26">Ryan's Relay</a>
-    <span>relaymoba.com</span>
-    <a href="../#the-codex">The Codex</a>
-    <a href="../board/">Strategy Board</a>
-    <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
-    <span style="margin-left:auto">© 2026 Ryan's Relay</span>
-  </div>
-</footer>
+<footer class="sitefoot"><div class="wrap">
+  <a href="../"><img src="../assets/logo-lockup.svg" alt="Ryan's Relay" width="118" height="24"></a>
+  <span>relaymoba.com</span>
+  <a href="../codex/voyagers.html">Voyagers</a>
+  <a href="../codex/items.html">Items</a>
+  <a href="../board/">Strategy Board</a>
+  <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+  <span class="end">© 2026 Ryan's Relay</span>
+</div></footer>
 
 <script src="../assets/patch-notes.js"></script>
 <script>

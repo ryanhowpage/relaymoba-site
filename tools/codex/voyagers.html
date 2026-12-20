@@ -3,60 +3,98 @@
 <title>The Codex: Voyagers</title>
 <link rel="icon" href="../assets/mark.png"><meta name="description" content="Voyager Codex for Ryan's Relay, read straight from the live game data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
 <style>
 /*BASECSS*/
-/* Voyager codex: same catalogue system as the item codex, one wide dossier card per Voyager, tinted by the Voyager's own colour */
-.grid.v{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))}
-.card.vc{border-top:3px solid var(--tint)}
-.vh{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start}
-.vh img{width:88px;height:88px;border-radius:12px;border:2px solid var(--tint);object-fit:cover;background:var(--panel2)}
-.vh h3{font-size:24px;margin:0;line-height:1.1}
-.ttl{color:var(--mute);font-size:14px}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:4px 12px;font-size:13px;background:var(--panel2);border-radius:8px;padding:8px 10px}
-.sgrid div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}
+/* Voyager codex (Lit Hull skin): a class-grouped list on the left, one Voyager's dossier on the right,
+   like the in-game Voyager browser. Everything is still on the page for search and printing (#print shows all). */
+header.band{padding-bottom:18px}
+header.band h1{margin-bottom:6px}
+.figs{margin-bottom:0}
+.vx{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.side input[type=search]{width:100%}
+.side .fl2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.side .fl2 select{min-height:36px;font-size:13px;padding:4px 8px}
+.side .fl2 .tg{min-height:36px}
+.side .cnt{display:block;margin-top:6px}
+.side h2{font:600 11px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--chg);margin:16px 0 6px}
+.side h2 span{color:var(--mute);letter-spacing:0;margin-left:6px}
+.sv{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 6px;border-radius:6px;corner-shape:bevel;color:var(--mute);font-weight:500;font-size:14px;text-decoration:none}
+.sv img{width:36px;height:36px;border-radius:3px;corner-shape:bevel;object-fit:cover;background:var(--panel2)}
+.sv:hover{color:var(--ink);background:var(--panel2)}
+.sv[aria-current=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--chg)}
+.sv i{font-style:normal;font:700 10px Inter;padding:2px 5px;border-radius:3px;background:var(--new);color:#1a0a07}
+.sv i.c{background:var(--chg);color:#04191d}
+.card.vc{display:none;padding:0;gap:0;background:transparent;border:0;overflow:visible}
+.card.vc.sel,body.all .card.vc{display:flex}
+body.all .card.vc{margin-bottom:40px}
+.dban{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:end;padding:30px 32px;border:1px solid var(--line);border-radius:10px;corner-shape:bevel;overflow:hidden;background:radial-gradient(ellipse 55% 110% at 85% 55%,color-mix(in srgb,var(--tint) 45%,transparent),transparent 70%),linear-gradient(90deg,var(--bg) 20%,color-mix(in srgb,var(--tint) 10%,var(--panel)));min-height:260px}
+.dban .por{width:220px;height:220px;object-fit:cover;justify-self:end;border-radius:0;filter:drop-shadow(0 14px 28px rgba(0,0,0,.55))}
+.dban .ey{font:600 11px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--chg)}
+.dban h3{font-size:clamp(40px,5vw,64px);line-height:1;margin:10px 0 0;letter-spacing:.01em}
+.dban .ttl{font:600 18px "Chakra Petch";color:var(--tint);margin-top:6px;font-size:18px}
+.dban .tags{margin-top:12px}
+.dban .tag{font-size:12px;padding:4px 9px;background:rgba(18,26,43,.85);color:var(--ink)}
+.dban .tag.new{background:var(--new);color:#1a0a07}.dban .tag.chg{background:var(--chg);color:#04191d}
+.dban .tag.dk{color:var(--k);background:rgba(255,143,63,.14)}.dban .tag.de{color:var(--e);background:rgba(181,131,255,.14)}
+.dban p.d{margin:14px 0 0;max-width:62ch;font-size:15px}
+.dcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.dcol{display:grid;gap:20px;align-content:start}
+section.pn,section.lg{padding-top:0}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:10px;corner-shape:bevel}
+.pn>h4{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font:700 17px "Chakra Petch";display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pn>h4 small{font:500 12px Inter;color:var(--mute)}
+.pn>.in{padding:6px 18px 16px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;padding:14px 18px}
+.sgrid div{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--panel2);border-radius:3px;corner-shape:bevel}
 .sgrid span{color:var(--mute)}
-.sgrid b{font-weight:600;text-align:right;white-space:nowrap}
-.ab{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
-.ab img,.ab .ph{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
-.ab .k{display:inline-block;min-width:22px;text-align:center;font:700 12px "Chakra Petch";background:var(--tint);color:#0b1214;border-radius:4px;padding:1px 5px;margin-right:6px}
-.ab h4{margin:0;font:600 15px Inter}
-.ab p{margin:3px 0 0;font-size:13.5px}
-.ab .meta{color:var(--mute);font-size:12.5px;margin-top:3px}
-.ab .alt{margin-top:6px;padding:6px 8px;border-left:2px solid var(--tint);background:var(--panel2);border-radius:0 6px 6px 0;font-size:13px}
-.sub{font:600 13px Inter;color:var(--mute);margin:4px 0 0}
-.tal{display:grid;gap:4px;font-size:13px}
-.tal .row{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
-.tal .lv{font:700 13px "Chakra Petch";color:var(--tint);padding-top:5px}
-.tal .op{background:var(--panel2);border-radius:6px;padding:5px 8px}
-.tal .op b{display:block;font-weight:600}
-.bld{background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:13px}
-.bld h5{margin:0;font:600 14px Inter}
-.bld .tg2{color:var(--mute);font-size:12.5px;margin:1px 0 6px}
-.bi{display:inline-flex;align-items:center;gap:5px;margin:0 6px 5px 0;padding:2px 7px 2px 2px;border-radius:6px;background:var(--panel);font-size:12.5px;white-space:nowrap}
-.bi img{width:24px;height:24px;border-radius:4px}
-.bi i{font-style:normal;color:var(--mute);font-size:11px}
-details{font-size:13.5px}
-details summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:28px}
-details p{margin:6px 0}
-.ptile{position:relative;width:46px;height:46px;border-radius:9px;overflow:hidden;border:2px solid var(--line);display:block;opacity:.45;filter:saturate(.4)}
-.ptile img{width:100%;height:100%;display:block;object-fit:cover}
-.ptile.n{opacity:1;filter:none;border-color:var(--new)}
-.ptile.c{opacity:1;filter:none;border-color:var(--chg)}
-.ptile:hover,.ptile:focus-visible{opacity:1;filter:none;outline:2px solid var(--ink)}
-@media(max-width:600px){.tal .row{grid-template-columns:1fr}.tal .lv{padding:0}.vh{grid-template-columns:64px minmax(0,1fr)}.vh img{width:64px;height:64px}}
-@media print{details>*{display:block}}
-</style><script>if(window.self!==window.top){document.documentElement.classList.add("embed")}</script><style>html.embed .site{display:none}html.embed h1{font-size:clamp(26px,3vw,36px)}</style></head><body>
-<div class="site"><a class="brand" href="../"><img src="../assets/mark.png" alt="">Ryan's Relay</a><a href="items.html">The Codex: Items</a><a href="voyagers.html" class="cur">The Codex: Voyagers</a><a href="builds.html">Build Creator</a><a href="../#patch-notes">Patch Notes</a></div>
+.sgrid b{font-weight:600;text-align:right}
+.ab{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.ab:first-child{border-top:0}
+.ab img,.ab .ph{width:52px;height:52px;border-radius:0;background:var(--panel2)}
+.ab .ph{border-radius:6px;corner-shape:bevel}
+.ab h4{margin:0;font:600 16px "Chakra Petch";display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ab .k{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;font:700 11px Inter;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:3px;corner-shape:bevel}
+.ab .k.r{border-color:var(--gold);color:var(--gold)}
+.ab .tag{font-size:11px}
+.ab p{margin:5px 0 0;font-size:14px;color:#D2D8E4}
+.ab .meta{color:var(--mute);font-size:12.5px;margin-top:4px}
+.ab .alt{margin-top:8px;padding:7px 10px;border-left:2px solid var(--tint);background:var(--panel2);border-radius:0 6px 6px 0;font-size:13px}
+.tal{display:grid;gap:8px;font-size:13px;padding:14px 18px 18px}
+.tal .row{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.tal .lv{font:700 13px "Chakra Petch";color:var(--gold);padding-top:9px}
+.tal .op{background:var(--panel2);border-radius:6px;corner-shape:bevel;padding:8px 11px;color:var(--mute)}
+.tal .op b{display:block;font-weight:600;color:var(--ink);font-size:13.5px}
+.bld{padding:12px 18px;border-top:1px solid var(--line);font-size:13px}
+.bld:first-of-type{border-top:0}
+.bld h5{margin:0;font:600 15px "Chakra Petch"}
+.bld .tg2{color:var(--mute);font-size:13px;margin:2px 0 8px}
+.bi{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:3px 9px 3px 3px;border-radius:3px;corner-shape:bevel;background:var(--panel2);font-size:12.5px;white-space:nowrap}
+.bi img{width:24px;height:24px;border-radius:0}
+.bi i{font-style:normal;color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.story{padding:14px 18px 18px;font-size:14px;color:#C9D0DD;display:grid;gap:10px}
+.story p{margin:0}
+.story .q{font-style:italic;color:var(--ink)}
+.card.vc .chgl{margin-top:16px}
+.empty{grid-column:1/-1}
+@media(max-width:1000px){.dcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.vx{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}#list{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:thin}.lg,.side .grp{display:contents}.lg h2{display:none}.sv{grid-template-columns:36px auto;flex:none}.sv i{display:none}
+ .dban{grid-template-columns:minmax(0,1fr);padding:22px 20px}.dban .por{position:absolute;right:-10px;top:10px;width:120px;height:120px;opacity:.9}.dban h3{padding-right:110px}.sgrid{grid-template-columns:1fr}.tal .row{grid-template-columns:1fr}.tal .lv{padding:0}}
+@media print{body.all .card.vc{display:flex}.side{display:none}.vx{display:block}}
+</style><script>if(window.self!==window.top){document.documentElement.classList.add("embed")}</script><style>html.embed h1{font-size:clamp(26px,3vw,36px)}</style></head><body>
+<nav class="sitenav" aria-label="Main"><div class="wrap"><a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="Ryan's Relay" width="157" height="32"></a><div class="links"><a class="opt" href="../#modes">Modes</a><a href="voyagers.html" aria-current="page">Voyagers</a><a href="items.html">Items</a><a href="builds.html">Build Creator</a><a class="opt" href="../board/">Strategy Board</a><a href="../patch-notes/">Patch Notes</a><a href="../tournament/">Delta Cup</a><a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a><a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a></div></div></nav>
 <header class="band"><div class="wrap">
-<h1>Every Voyager</h1>
+<h1>Voyagers</h1>
 <p class="lede" id="lede"></p>
 <div class="figs" id="figs"></div>
-<div class="mosaic" id="mosaic"></div>
-<div class="legend"><span><i style="background:var(--new)"></i>New this update</span><span><i style="background:var(--chg)"></i>Changed this update</span><span>Click a portrait to jump to its dossier.</span></div>
+<div class="legend"><span><i style="background:var(--new)"></i>New this update</span><span><i style="background:var(--chg)"></i>Changed this update</span></div>
 </div></header>
-<nav><div class="wrap"><div class="links" id="links"></div><input type="search" id="q" placeholder="Search name, class, ability, stat or item" aria-label="Search Voyagers"><select id="fc" aria-label="Filter by class"><option value="">All classes</option></select><select id="ff" aria-label="Filter by faction"><option value="">All factions</option></select><select id="fd" aria-label="Filter by damage"><option value="">Any damage</option><option>Kinetic</option><option>Energy</option><option>Mixed</option></select><button class="tg" id="onlyNew" aria-pressed="false">New only</button><span class="cnt" id="cnt"></span></div></nav>
-<main class="band" style="padding-top:0"><div class="wrap" id="shelves"></div><p class="empty" id="empty">No Voyagers match that search.</p></main>
+<main class="band" style="padding-top:8px"><div class="wrap vx">
+<aside class="side" aria-label="Voyager list"><input type="search" id="q" placeholder="Search name, ability, stat or item" aria-label="Search Voyagers"><div class="fl2"><select id="fc" aria-label="Filter by class"><option value="">All classes</option></select><select id="ff" aria-label="Filter by faction"><option value="">All factions</option></select><select id="fd" aria-label="Filter by damage"><option value="">Any damage</option><option>Kinetic</option><option>Energy</option><option>Mixed</option></select><button class="tg" id="onlyNew" aria-pressed="false">New only</button></div><span class="cnt" id="cnt"></span><div id="list"></div><p class="empty" id="empty">No Voyagers match that search.</p></aside>
+<div id="shelves"></div>
+</div></main>
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
@@ -70,14 +108,14 @@ const nNew=V.filter(v=>v.new).length,nChg=V.filter(v=>v.chg).length;
 document.getElementById('lede').textContent=`${V.length} Voyagers are playable${D.cmp?`: ${nNew} new and ${nChg} changed this update`:''}. Each dossier has the base stats, passive and every ability with its numbers at each rank, talents, recommended builds and lore, taken from the live game data. Ability text is the same text the game shows in its tooltips.`;
 document.getElementById('figs').innerHTML=[[V.length,'Voyagers',''],...(D.cmp?[[nNew,'new this update','new'],[nChg,'changed this update','chg']]:[]),[classes.length,'classes',''],[V.reduce((s,v)=>s+v.bl.length,0),'recommended builds','']].map(f=>`<div class="fig ${f[2]}"><div class="fig-n">${f[0]}</div><div class="fig-l">${f[1]}</div></div>`).join('');
 const inC=c=>V.filter(v=>v.cls===c).sort((a,b)=>(b.new-a.new)||a.n.localeCompare(b.n));
-document.getElementById('mosaic').innerHTML=classes.map(c=>{const L=inC(c),nn=L.filter(v=>v.new).length;return `<div class="mrow"><b>${c}<small>${L.length} Voyagers${nn?`, ${nn} new`:''}</small></b><div class="tiles">${L.map(v=>`<a class="ptile ${v.new?'n':v.chg?'c':''}" href="#v-${esc(v.id)}" title="${esc(v.n)}${v.new?' (new)':''}"><img src="${v.por||''}" alt="${esc(v.n)}"></a>`).join('')}</div></div>`}).join('');
-document.getElementById('links').innerHTML=classes.map(c=>`<a href="#s-${c}">${c}<span>${inC(c).length}</span></a>`).join('');
 const fc=document.getElementById('fc'),ff=document.getElementById('ff');
 classes.forEach(c=>fc.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
 [...new Set(V.map(v=>v.fac))].sort().forEach(f=>ff.insertAdjacentHTML('beforeend',`<option>${esc(f)}</option>`));
+document.getElementById('list').innerHTML=classes.map(c=>`<section class="lg" data-cls="${c}" id="s-${c}"><h2>${c}<span>${inC(c).length}</span></h2><div class="grp">${inC(c).map(v=>`<a class="sv" href="#v-${esc(v.id)}" data-id="${esc(v.id)}"><img src="${v.por||''}" alt="" loading="lazy"><span>${esc(v.n)}</span>${v.new?'<i>NEW</i>':v.chg?'<i class="c">CHG</i>':''}</a>`).join('')}</div></section>`).join('');
 function ability(a){
  const alt=a.alt?`<div class="alt"><b>${esc(a.alt.name)}</b> (alternate form): ${esc(a.alt.text)} <span class="meta">Mana ${esc(a.alt.mana)} · Cooldown ${esc(a.alt.cd)} s</span></div>`:'';
- return `<div class="ab">${a.icon?`<img src="${a.icon}" alt="">`:'<div class="ph"></div>'}<div><h4><span class="k">${esc(a.key)}</span>${esc(a.name)}${a.key==='R'?' <span class="tag">Ultimate</span>':''}</h4><p>${esc(a.text)}</p><div class="meta">Mana ${esc(a.mana)} · Cooldown ${esc(a.cd)} s${a.dtype?` · ${esc(a.dtype)} damage`:''}</div>${alt}</div></div>`;
+ const dt=a.dtype?`<span class="tag ${a.dtype==='kinetic'?'dk':'de'}" style="${a.dtype==='kinetic'?'color:var(--k);background:rgba(255,143,63,.14)':'color:var(--e);background:rgba(181,131,255,.14)'}">${esc(a.dtype[0].toUpperCase()+a.dtype.slice(1))}</span>`:'';
+ return `<div class="ab">${a.icon?`<img src="${a.icon}" alt="">`:'<div class="ph"></div>'}<div><h4><span class="k${a.key==='R'?' r':''}">${esc(a.key)}</span>${esc(a.name)}${a.key==='R'?' <span class="tag">Ultimate</span>':''}${dt}</h4><p>${esc(a.text)}</p><div class="meta">Mana ${esc(a.mana)} · Cooldown ${esc(a.cd)} s</div>${alt}</div></div>`;
 }
 function card(v){
  const tags=[];
@@ -85,30 +123,42 @@ function card(v){
  if(v.chg)tags.push('<span class="tag chg">Changed</span>');
  const range = v.st.find(([stat]) => stat === "Attack range");
  const style = range && range[1].startsWith("Melee") ? "Melee" : "Ranged";
- tags.push(`<span class="tag">${esc(v.cls)}</span>`, `<span class="tag">${style}</span>`,`<span class="tag">${esc(v.fac)}</span>`,`<span class="tag">${esc(v.prof)} damage</span>`);
+ tags.push(`<span class="tag">${esc(v.cls)}</span>`, `<span class="tag">${style}</span>`,`<span class="tag">${esc(v.fac)}</span>`,`<span class="tag ${v.prof==='Kinetic'?'dk':v.prof==='Energy'?'de':''}">${esc(v.prof)} damage</span>`);
  if(v.role)tags.push(`<span class="tag">${esc(v.role)}</span>`);
  if(v.pet)tags.push(`<span class="tag">Pet: ${esc(v.pet)}</span>`);
  const pas=v.pas?`<div class="ab">${v.pas.icon?`<img src="${v.pas.icon}" alt="">`:'<div class="ph"></div>'}<div><h4><span class="k">P</span>${esc(v.pas.name)}</h4><p>${esc(v.pas.text)}</p>${v.pas.dmg||v.pas.cd?`<div class="meta">${esc(v.pas.dmg||'')}${v.pas.dmg&&v.pas.cd?' · ':''}${v.pas.cd?'Cooldown '+esc(v.pas.cd)+' s':''}</div>`:''}</div></div>`:'';
- const tal=v.tal.length?`<p class="sub">Talents</p><div class="tal">${v.tal.map(t=>`<div class="row"><div class="lv">Lv ${t.lvl}</div>${t.opts.map(o=>`<div class="op"><b>${esc(o[0])}</b>${esc(o[1])}</div>`).join('')}</div>`).join('')}</div>`:'';
- const bl=v.bl.length?`<p class="sub">Recommended builds</p>${v.bl.map(b=>`<div class="bld"><h5>${esc(b.name)}</h5><div class="tg2">${esc(b.tag)}</div>${b.items.map(i=>`<span class="bi" title="${esc(i[3])}">${II[i[1]]?`<img src="${II[i[1]]}" alt="">`:''}${esc(i[2])} <i>${esc(i[0])}</i></span>`).join('')}${b.relic?`<span class="bi" title="${esc(b.relic[1])}">&nbsp;${esc(b.relic[0])} <i>Relic</i></span>`:''}</div>`).join('')}`:'';
- const lore=`<details><summary>Lore and backstory</summary><p><i>${esc(v.lore)}</i></p>${String(v.back||'').split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</details>`;
+ const tal=v.tal.length?`<section class="pn"><h4>Talents</h4><div class="tal">${v.tal.map(t=>`<div class="row"><div class="lv">Lv ${t.lvl}</div>${t.opts.map(o=>`<div class="op"><b>${esc(o[0])}</b>${esc(o[1])}</div>`).join('')}</div>`).join('')}</div></section>`:'';
+ const bl=v.bl.length?`<section class="pn"><h4>Recommended Builds <small>${v.bl.length}</small></h4>${v.bl.map(b=>`<div class="bld"><h5>${esc(b.name)}</h5><div class="tg2">${esc(b.tag)}</div>${b.items.map(i=>`<span class="bi" title="${esc(i[3])}">${II[i[1]]?`<img src="${II[i[1]]}" alt="">`:''}<i>${esc(i[0])}</i>${esc(i[2])}</span>`).join('')}${b.relic?`<span class="bi" title="${esc(b.relic[1])}">&nbsp;<i>Relic</i>${esc(b.relic[0])}</span>`:''}</div>`).join('')}</section>`:'';
+ const lore=`<section class="pn"><h4>Story</h4><div class="story"><p class="q">${esc(v.lore)}</p>${String(v.back||'').split('\n\n').filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div></section>`;
  const q=[v.n,v.cls,v.fac,v.title,v.prof,v.role,v.desc,v.pas?.name,v.pas?.text,...v.ab.map(a=>a.name+' '+a.text),...v.tal.flatMap(t=>t.opts.flat()),...v.bl.flatMap(b=>b.items.map(i=>i[2])),...v.st.map(s=>s.join(' '))].join(' ').toLowerCase();
- return `<article class="card vc" id="v-${esc(v.id)}" style="--tint:${esc(v.col)}" data-new="${v.new?1:0}" data-cls="${esc(v.cls)}" data-fac="${esc(v.fac)}" data-dmg="${esc(v.prof)}" data-q="${esc(q)}">
- <div class="vh"><img src="${v.por||''}" alt="${esc(v.n)} portrait"><div><h3>${esc(v.n)}</h3><div class="ttl">${esc(v.title)}</div><div class="tags">${tags.join('')}</div></div></div>
- <p style="margin:0">${esc(v.desc)}</p>
- <div class="sgrid">${v.st.map(s=>`<div><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}</div>
- <div>${pas}${v.ab.map(ability).join('')}</div>
- ${tal}${bl}
+ return `<article class="card vc" id="v-${esc(v.id)}" style="--tint:${esc(v.col)}" data-id="${esc(v.id)}" data-new="${v.new?1:0}" data-cls="${esc(v.cls)}" data-fac="${esc(v.fac)}" data-dmg="${esc(v.prof)}" data-q="${esc(q)}">
+ <div class="dban"><div><span class="ey">Voyager · ${esc(v.cls)}</span><h3>${esc(v.n)}</h3><div class="ttl">${esc(v.title)}</div><div class="tags">${tags.join('')}</div><p class="d">${esc(v.desc)}</p></div><img class="por" src="${v.por||''}" alt="${esc(v.n)} portrait"></div>
  ${v.chg?`<div class="chgl"><strong>Changed this update:</strong> ${esc(v.chg.join('; '))}</div>`:''}
- ${lore}
+ <div class="dcols"><div class="dcol"><section class="pn"><h4>Abilities <small>Values per rank, from the live game</small></h4><div class="in">${pas}${v.ab.map(ability).join('')}</div></section>${tal}</div>
+ <div class="dcol"><section class="pn"><h4>Base Stats</h4><div class="sgrid">${v.st.map(s=>`<div><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}</div></section>${bl}${lore}</div></div>
  </article>`;
 }
-document.getElementById('shelves').innerHTML=classes.map(c=>{const L=inC(c),nn=L.filter(v=>v.new).length;return `<section id="s-${c}"><h2>${c}</h2><p class="sd">${L.length} Voyagers${nn?`, ${nn} new`:''}. ${CD[c]||''}</p><div class="grid v">${L.map(card).join('')}</div></section>`}).join('');
+const ORDERED=classes.flatMap(inC);
+document.getElementById('shelves').innerHTML=ORDERED.map(card).join('');
 document.getElementById('foot').textContent=`${D.src}. Updated automatically when the game updates. Abilities list values for each rank, separated by slashes. Damage type follows the game's own rule: Energy when most damaging abilities deal energy damage.`;
-if(location.hash==='#print')document.querySelectorAll('details').forEach(d=>d.open=true);
+if(location.hash==='#print')document.body.classList.add('all');
+const cards=[...document.querySelectorAll('.card.vc')],items=[...document.querySelectorAll('.sv')];
+function show(id,scroll){const c=cards.find(e=>e.dataset.id===id)||cards[0];if(!c)return;
+ cards.forEach(e=>e.classList.toggle('sel',e===c));
+ items.forEach(e=>e.setAttribute('aria-current',e.dataset.id===c.dataset.id?'true':'false'));
+ document.title=`${c.querySelector('h3').textContent}: The Codex: Voyagers`;
+ if(scroll){const top=document.querySelector('main').getBoundingClientRect().top+scrollY-8;if(scrollY>top)scrollTo({top})}}
+function fromHash(scroll){const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('v-'))return show(h.slice(2),scroll);
+ if(h.startsWith('s-')){const c=cards.find(e=>e.dataset.cls===h.slice(2));if(c)return show(c.dataset.id,scroll)}
+ show(cards[0]&&cards[0].dataset.id,false)}
+window.addEventListener('hashchange',()=>fromHash(true));fromHash(false);
 const q=document.getElementById('q'),nb=document.getElementById('onlyNew'),fd=document.getElementById('fd');
-function filt(){const terms=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),on=nb.getAttribute('aria-pressed')==='true';let any=0;const act=terms.length||on||fc.value||ff.value||fd.value;
- document.querySelectorAll('section[id^="s-"]').forEach(sec=>{let n=0;sec.querySelectorAll('.card').forEach(el=>{const ok=terms.every(w=>el.dataset.q.includes(w))&&(!on||el.dataset.new==='1')&&(!fc.value||el.dataset.cls===fc.value)&&(!ff.value||el.dataset.fac===ff.value)&&(!fd.value||el.dataset.dmg===fd.value);el.classList.toggle('hide',!ok);if(ok)n++});sec.classList.toggle('hide',n===0);any+=n});
+function filt(){const terms=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),on=nb.getAttribute('aria-pressed')==='true';let any=0,first=null;const act=terms.length||on||fc.value||ff.value||fd.value;
+ const ok=new Set(cards.filter(el=>terms.every(w=>el.dataset.q.includes(w))&&(!on||el.dataset.new==='1')&&(!fc.value||el.dataset.cls===fc.value)&&(!ff.value||el.dataset.fac===ff.value)&&(!fd.value||el.dataset.dmg===fd.value)).map(el=>el.dataset.id));
+ items.forEach(e=>{const y=ok.has(e.dataset.id);e.classList.toggle('hide',!y);if(y){any++;if(!first)first=e.dataset.id}});
+ document.querySelectorAll('.lg').forEach(g=>g.classList.toggle('hide',!g.querySelector('.sv:not(.hide)')));
+ const sel=cards.find(e=>e.classList.contains('sel'));if(first&&sel&&!ok.has(sel.dataset.id))show(first,false);
  document.getElementById('cnt').textContent=act?`${any} of ${V.length} Voyagers`:'';
  document.getElementById('empty').style.display=any?'none':'block'}
 [q].forEach(e=>e.addEventListener('input',filt));[fc,ff,fd].forEach(e=>e.addEventListener('change',filt));nb.addEventListener('click',()=>{nb.setAttribute('aria-pressed',nb.getAttribute('aria-pressed')==='true'?'false':'true');filt()});

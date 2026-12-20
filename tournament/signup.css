@@ -19,15 +19,15 @@ nav .wrap{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10
 .links a[aria-current]{border-bottom:2px solid var(--cyan)}
 .hero{background:radial-gradient(ellipse 70% 90% at 85% 0%,rgba(79,195,247,.16),transparent 60%),radial-gradient(ellipse 50% 70% at 0% 100%,rgba(255,93,115,.10),transparent 60%),var(--bg)}
 .stages{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.stage{background:var(--deck);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--body)}.stage b{display:block;color:var(--ink);font:600 16px 'Chakra Petch'}
+.stage{background:var(--deck);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--body)}.stage b{display:block;color:var(--ink);font:600 16px 'Chakra Petch'}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,36px);margin-top:28px;align-items:start}
-.panel{background:var(--deck);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.panel{background:var(--deck);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.4vw,26px)}
 .count{font:700 clamp(40px,6vw,64px)/1 'Chakra Petch';margin-top:6px}.count small{font-size:.4em;color:var(--dim);font-weight:600}
 .berths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
 .berth{aspect-ratio:1.5;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--dim);text-align:center;padding:4px;line-height:1.2;overflow-wrap:anywhere}
 .berth.full{border:1px solid rgba(79,195,247,.5);background:linear-gradient(160deg,rgba(79,195,247,.22),rgba(79,195,247,.05));color:var(--ink);font-weight:600}
 .orbit{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--dim)}
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap;border:1px solid var(--line);color:var(--body)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:3px;padding:3px 10px;font-size:13px;white-space:nowrap;border:1px solid var(--line);color:var(--body)}
 .chip.g{border-color:rgba(255,200,87,.55);color:var(--gold)}.chip.c{border-color:rgba(94,224,160,.5);color:var(--ok)}.chip.r{border-color:rgba(255,93,115,.5);color:var(--red)}
 .facts{margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--body);display:grid;gap:6px}.facts b{color:var(--ink);font-weight:600}
 form h3{margin:22px 0 10px}form h3:first-child{margin-top:4px}
@@ -52,13 +52,13 @@ td .err{display:block;margin-top:2px}
 .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);margin:14px 0}.check input{width:22px;height:22px;margin-top:1px;accent-color:var(--cyan)}
-.result{margin-top:16px;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--deck2)}.result h3{margin:0 0 6px}.result p+p{margin-top:8px}
+.result{margin-top:16px;border-radius:10px;padding:14px 16px;border:1px solid var(--line);background:var(--deck2)}.result h3{margin:0 0 6px}.result p+p{margin-top:8px}
 .link{display:block;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:14px;overflow-wrap:anywhere;color:var(--body)}
 .notice{padding:30px 10px;text-align:center;color:var(--body)}.notice h3{margin-bottom:8px;color:var(--ink)}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:18px}
-.tc{background:var(--deck);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tc b{font:600 17px 'Chakra Petch'}.tc p{font-size:13px;color:var(--dim)}
+.tc{background:var(--deck);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.tc b{font:600 17px 'Chakra Petch'}.tc p{font-size:13px;color:var(--dim)}
 .empty{color:var(--dim);margin-top:14px}
-dialog{background:var(--deck);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog{background:var(--deck);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px;max-width:420px}dialog::backdrop{background:rgba(0,0,0,.6)}
 footer{padding:36px max(5vw,16px);color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer a{color:var(--dim)}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
