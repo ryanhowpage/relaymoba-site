@@ -166,7 +166,12 @@ def classify_day(notes, vnames, abil, items):
 
 
 def main():
-    with urllib.request.urlopen(SOURCE, timeout=30) as r:
+    req = urllib.request.Request(SOURCE)
+    # The game repository is private: the workflow passes a read-only token.
+    token = os.environ.get("GAME_REPO_TOKEN", "").strip()
+    if token:
+        req.add_header("Authorization", "token " + token)
+    with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)
     entries, days = [], []
     for e in data.get("entries", []):

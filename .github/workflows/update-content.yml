@@ -36,13 +36,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The game repository is private. GAME_REPO_TOKEN is a fine-grained
+      # token with read-only Contents access to it (repo secret).
       - name: Pull the latest main patch notes
+        env:
+          GAME_REPO_TOKEN: ${{ secrets.GAME_REPO_TOKEN }}
         run: python tools/update_patch_notes.py
 
       - name: Has main changed?
         id: main
+        env:
+          GAME_REPO_TOKEN: ${{ secrets.GAME_REPO_TOKEN }}
         run: |
-          sha=$(git ls-remote "https://github.com/${GAME_REPO}" refs/heads/main | cut -f1)
+          set -o pipefail
+          auth=""
+          if [ -n "$GAME_REPO_TOKEN" ]; then auth="x-access-token:${GAME_REPO_TOKEN}@"; fi
+          sha=$(git ls-remote "https://${auth}github.com/${GAME_REPO}" refs/heads/main | cut -f1)
+          [ -n "$sha" ] || { echo "::error::Could not read the game's main branch (is GAME_REPO_TOKEN set?)"; exit 1; }
           last=$(cat .game-main-sha 2>/dev/null || true)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           if [ "$sha" != "$last" ] || [ "${{ inputs.force }}" = "true" ]; then
@@ -59,6 +69,7 @@ jobs:
           repository: ${{ env.GAME_REPO }}
           ref: ${{ steps.main.outputs.sha }}
           path: game
+          token: ${{ secrets.GAME_REPO_TOKEN || github.token }}
 
       - name: Cache Godot
         if: steps.main.outputs.changed == 'true'
