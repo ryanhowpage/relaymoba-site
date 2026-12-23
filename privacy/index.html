@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy · The Relay</title>
+<meta name="description" content="What The Relay knows about you, what it is used for and how to have it deleted.">
+<link rel="icon" href="../assets/mark.png">
+<meta property="og:title" content="Privacy · The Relay">
+<meta property="og:url" content="https://relaymoba.com/privacy/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 Inter,Arial,sans-serif}
+h1,h2,h3{font-family:'Chakra Petch',Verdana,sans-serif;line-height:1.15;margin:0;font-weight:700;color:var(--t1)}
+main{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+main .wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:26px;margin-top:48px}
+h3{font-size:19px;margin-top:28px}
+main p,main li{color:var(--t2);max-width:70ch}
+main p{margin:12px 0 0}
+main .lead{font-size:18px}
+main .date{color:var(--t3);font-size:14px}
+main ul{margin:12px 0 0;padding-left:20px}
+main li{margin-top:6px}
+main b{color:var(--t1)}
+main a{color:var(--accent)}
+.short{margin-top:28px;padding:22px 24px;background:var(--panel-solid);border:1px solid var(--edge);border-radius:var(--r-panel)}
+.short h2{margin-top:0;font-size:21px}
+.tbl{margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--edge);color:var(--t2);font-weight:400}
+th:last-child,td:last-child{padding-right:0}
+thead th{color:var(--t3);font-size:13px;padding-block:6px}
+tbody th{color:var(--t1);font-weight:600;width:32%}
+td:last-child{width:32%}
+@media(max-width:640px){
+ thead{display:none}tr{display:block;padding:14px 0;border-bottom:1px solid var(--edge)}
+ tbody th,td,td:last-child{display:block;width:auto;border:0;padding:0}
+ td{margin-top:4px}td:last-child{color:var(--t1)}td:last-child::before{content:"Kept: ";color:var(--t3)}
+}
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Main"><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="The Relay" width="191" height="32"></a>
+  <div class="links">
+    <a class="opt" href="../#modes">Modes</a>
+    <a href="../codex/voyagers.html">Voyagers</a>
+    <a href="../codex/items.html">Items</a>
+    <a href="../codex/builds.html">Build Creator</a>
+    <a class="opt" href="../board/">Strategy Board</a>
+    <a href="../patch-notes/">Patch Notes</a>
+    <a href="../tournament/">Delta Cup</a>
+    <a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a>
+    <a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a>
+  </div>
+</div></nav>
+
+<main><div class="wrap">
+  <h1>Privacy</h1>
+  <p class="lead">What The Relay knows about you, what we use it for, who else sees it and how to have it deleted. It covers the game, the launcher, player accounts and this website.</p>
+  <p class="date">Last changed December 28, 2026</p>
+
+  <div class="short panel">
+    <h2>The short version</h2>
+    <ul>
+      <li>You sign in with Discord. Signing in never shows us your password, your email or your messages.</li>
+      <li>We keep what the game needs: your account, your settings, your friends list and your match history.</li>
+      <li>There are no ads, and we don't sell your data.</li>
+      <li>Ask on Discord and we delete your account.</li>
+    </ul>
+  </div>
+
+  <h2>Your account</h2>
+  <p>You get an account when you sign in with Discord in the launcher. Discord then tells us your Discord ID, username, display name and picture, and your roles in The Relay's Discord server, which is how we recognize DEV Testers. It also gives us a key that lets us ask for those again. We store that key encrypted.</p>
+  <div class="tbl"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead><tbody><tr><th scope="row">Discord ID, username, display name and picture</th><td>To sign you in and show your friends who you are</td><td>Until you ask us to delete your account</td></tr><tr><th scope="row">Your name in the game</th><td>Other players see it</td><td>Until you ask us to delete your account</td></tr><tr><th scope="row">Settings and saved builds</th><td>So they follow you to another computer</td><td>Until you ask us to delete your account</td></tr><tr><th scope="row">Match history, levels, missions, mastery and cosmetics</th><td>To show your progress and give you what you earned</td><td>Until you ask us to delete your account</td></tr><tr><th scope="row">Friends, friend requests and blocked players</th><td>For the friends list and invites</td><td>Until you ask us to delete your account</td></tr><tr><th scope="row">Which server you are playing on</th><td>So friends can see you are online and join you</td><td>Only while you play. The time you were last online stays</td></tr><tr><th scope="row">Bans, with the reason, and penalties for leaving queue matches</th><td>To keep matches fair</td><td>Until you ask us to delete your account. A banned account stays until the ban ends</td></tr></tbody></table></div>
+
+  <h3>Finding your Discord friends</h3>
+  <p>This is off until you turn it on in the game. We then read your Discord friends list and add the ones who also have an account here. We don't store anyone who doesn't. You can turn it off again in the same place, which deletes the key we used to read the list.</p>
+
+  <h2>Playing online</h2>
+  <div class="tbl"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead><tbody><tr><th scope="row">Match results: names, Voyagers, items and scores</th><td>For match history and balance</td><td>We keep results. If your account is deleted, your name and account are taken out of the results we store for accounts</td></tr><tr><th scope="row">Match chat</th><td>To check reports about players</td><td>14 days. If someone reports a player in that match, 30 days after the last report is handled</td></tr><tr><th scope="row">Reports about players</th><td>A person reads them and decides what happens</td><td>Until the account of the player who wrote it or was reported is deleted</td></tr><tr><th scope="row">Replays</th><td>So matches can be watched again</td><td>On our game servers until we clear them out</td></tr><tr><th scope="row">Your internet address (IP)</th><td>Your computer can't connect without it. We also use it to stop floods of requests</td><td>We don't save it with your account. It can appear in server logs for a while</td></tr></tbody></table></div>
+
+  <h2>When you send us something</h2>
+  <p>None of this is sent unless you press the button that sends it.</p>
+  <div class="tbl"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead><tbody><tr><th scope="row">Crash reports</th><td>To fix the crash. The launcher can show you the whole report first. It has no account or internet address in it</td><td>Up to 90 days</td></tr><tr><th scope="row">Playtest notes (F3), bug reports and feedback</th><td>To fix and improve the game. They hold what you wrote, details about your game and computer, and a screenshot, your name or the game's log when the form includes them</td><td>In a private channel on our Discord server, and notes also on the game server, until we clear them out</td></tr><tr><th scope="row">Tournament signups</th><td>To run the Delta Cup. They hold your team, player names and Discord names. Team and player names are public</td><td>Until you ask us to remove them</td></tr></tbody></table></div>
+
+  <h2>This website</h2>
+  <p>We don't track you here, and there are no ads. The Strategy Board and Build Creator save your work in your own browser. Signing in uses a cookie that only keeps the sign-in going.</p>
+
+  <h2>Who else handles your data</h2>
+  <ul>
+    <li><b>Discord</b> signs you in and holds the messages, reports and feedback you send there.</li>
+    <li><b>Vultr</b> runs the computers our servers are on, and the storage the launcher downloads the game from.</li>
+    <li><b>GitHub</b> hosts this website, and <b>Google</b> supplies its fonts. Both see your internet address when a page loads.</li>
+  </ul>
+  <p>We don't give your data to anyone else, unless the law makes us.</p>
+
+  <h2 id="delete">See, fix or delete your data</h2>
+  <p>Join our <a href="https://discord.gg/hCCgKKyq9p">Discord server</a> and message an admin from the Discord account you play with, so we know it's you. You can ask for a copy of what we have, ask us to correct it, or ask us to delete it.</p>
+  <p>Deleting your account removes your profile, settings, builds, friends, progress, cosmetics and match history for good. Matches stay in the other players' history without your name or account, and what you typed in them is deleted. Copies in our backups are gone within about a month. Tell us too if you want feedback, playtest notes or a tournament signup removed.</p>
+  <p>You can also stop Discord from sharing anything new with us: in Discord, open User Settings, then Authorized Apps, and remove The Relay.</p>
+
+  <h2>Age</h2>
+  <p>Accounts need a Discord account, and Discord is only for people who are at least 13, or older where the law says so. If you think a younger child has an account here, tell us and we delete it.</p>
+
+  <h2>Changes</h2>
+  <p>When this page changes, the date at the top changes with it. We post big changes on Discord first.</p>
+</div></main>
+
+<footer class="sitefoot"><div class="wrap">
+  <a href="../"><img src="../assets/logo-lockup.svg" alt="The Relay" width="143" height="24"></a>
+  <span>relaymoba.com</span>
+  <a href="../codex/voyagers.html">Voyagers</a>
+  <a href="../codex/items.html">Items</a>
+  <a href="../board/">Strategy Board</a>
+  <a href="https://discord.gg/hCCgKKyq9p">Discord</a>
+  <a href="./" aria-current="page">Privacy</a>
+  <span class="end">© 2026 The Relay</span>
+</div></footer>
+</body>
+</html>
