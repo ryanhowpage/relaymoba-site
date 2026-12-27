@@ -1,8 +1,8 @@
 name: Update site from the game's main branch
 
 # Hourly: refreshes patch notes, and when main has new commits, rebuilds the
-# Voyager list (kit text from the game itself, via Godot) plus portraits and
-# ability icons, and the Item Codex, Voyager Codex and Build Creator pages. Only main (LIVE) content is used.
+# Voyager list (kit text from the game itself, via Godot) plus portraits, and
+# the Item Codex, Voyager Codex and Build Creator pages. Only main (LIVE) content is used.
 
 on:
   schedule:
