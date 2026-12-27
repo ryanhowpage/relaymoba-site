@@ -2,10 +2,8 @@
 
 Usage: python tools/update_patch_notes.py <game checkout>
 Reads data/patch_notes.json, the same file the in-game Patch Notes screen reads,
-and writes:
-
-- patch-notes.json: the raw entries ({date, title, notes}), newest first.
-- patch-notes-days.json: one combined list per day, sorted the way Ryan asked (12/8):
+and writes patch-notes-days.json: one combined list per day, newest first,
+sorted the way Ryan asked (12/8):
     New      new Voyagers, items and mechanics, in their final form only; other
              notes that day about a new Voyager or item are left out (the
              release supersedes them)
@@ -177,8 +175,6 @@ def main():
         entries.append({"date": date, "title": str(e.get("title", "")), "notes": [str(n) for n in e.get("notes", [])]})
     if not entries:
         sys.exit("No patch notes found; leaving the site as it is.")
-    with open(os.path.join(ROOT, "patch-notes.json"), "w", encoding="utf-8") as f:
-        json.dump(entries, f, ensure_ascii=False)
 
     vnames, abil, items = load_names()
     grouped = []
