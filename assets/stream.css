@@ -1,0 +1,22 @@
+/* Stream section on the home page (assets/stream.js). Offline it is a small card; live it grows to a big player.
+   Twitch needs its player to be at least 400x300 and uncovered while it plays. */
+.stream{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:30px;align-items:center;padding:20px}
+.stream .screen{position:relative;min-height:300px;aspect-ratio:16/10;overflow:hidden;background:#000}
+.stream .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.stream .cover{position:absolute;inset:0;z-index:1}
+.stream .cover img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.5) brightness(.55)}
+.stream .state{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 11px;border-radius:var(--r-chip);corner-shape:bevel;background:var(--inset);color:var(--t2);font:600 13px/1 Inter,sans-serif}
+.stream .state i{width:8px;height:8px;border-radius:50%;background:var(--t3)}
+.stream h2{font-size:clamp(26px,3vw,36px);margin:14px 0 0}
+.stream .lead{font-size:16px}
+.stream .btn{margin-top:22px}
+.stream[data-state=live]{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);border-color:var(--nebula)}
+.stream[data-state=live] .screen{aspect-ratio:16/9}
+.stream[data-state=live] .cover{display:none}
+.stream[data-state=live] .state{background:var(--nebula);color:#fff}
+.stream[data-state=live] .state i{background:#fff;animation:onair 1.6s ease-in-out infinite}
+@keyframes onair{50%{opacity:.35}}
+@media(max-width:900px){.stream,.stream[data-state=live]{grid-template-columns:minmax(0,1fr);gap:20px}}
+/* Too narrow for Twitch's player: a picture and a button that opens Twitch */
+@media(max-width:480px){.stream{padding:16px}.stream .screen{min-height:0;aspect-ratio:16/9}}
+@media(prefers-reduced-motion:reduce){.stream[data-state=live] .state i{animation:none}}
