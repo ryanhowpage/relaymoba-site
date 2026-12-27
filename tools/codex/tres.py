@@ -1,4 +1,4 @@
-import re, json, sys, os, subprocess
+import re, json
 def parse_val(s):
     s = re.sub(r'(?:Ext|Sub)Resource\("([^"]+)"\)', r'"@\1"', s)
     s = re.sub(r'\bnull\b', 'null', s)
@@ -30,18 +30,3 @@ def parse_tres(text):
             cur[k]=parse_val(v)
         i+=1
     return sections
-def load_items(root, getter):
-    items={}
-    for name, text in getter():
-        secs=parse_tres(text)
-        res=[s for s in secs if s['_kind']=='resource']
-        if not res or 'tier' not in res[0] and res[0].get('script')!='@1_item': continue
-        r=res[0]
-        if 'id' not in r: continue
-        subs={s.get('_id'):s for s in secs if s['_kind']=='sub_resource'}
-        if isinstance(r.get('active'),str) and r['active'].startswith('@'):
-            a=subs.get(r['active'][1:]) or {}
-            r['active']={k:v for k,v in a.items() if not k.startswith('_') and k!='script'}
-        r.pop('script',None); r.pop('icon',None)
-        items[r['id']]=r
-    return items
