@@ -1,9 +1,9 @@
 """Rebuild voyagers.json and Voyager art from a checkout of the game's main branch.
 
 Usage: python tools/build_voyagers.py <game checkout> <kits.json>
-kits.json comes from tools/godot/dump.gd run in that checkout (in-game tooltip
-text, so the numbers always match the game). Portraits are copied from the
-game's art/portraits folder.
+kits.json comes from tools/godot/dump.gd run in that checkout. voyagers.json has
+only what the pages list (id, name, class); the kits are in the Voyager Codex.
+Portraits are copied from the game's art/portraits folder.
 """
 import json
 import os
@@ -40,15 +40,7 @@ os.makedirs(OUT, exist_ok=True)
 roster = []
 for c in sorted(kits, key=lambda c: s(c.get("name")).lower()):
     vid = s(c["key"])
-    kit = []
-    p = c.get("passive") or {}
-    if p:
-        kit.append({"k": "P", "n": s(p.get("name"))})
-    order = {"Q": 0, "W": 1, "E": 2, "R": 3}
-    for a in sorted(c.get("abilities", []), key=lambda a: order.get(s(a.get("key")).upper(), 9)):
-        kit.append({"k": s(a.get("key")).upper(), "n": s(a.get("name"))})
-    roster.append({"id": vid, "name": s(c.get("name")), "cls": cls_name(c.get("class")), "title": s(c.get("title")),
-                   "faction": s(c.get("faction")), "desc": s(c.get("description")), "lore": s(c.get("lore")), "kit": kit})
+    roster.append({"id": vid, "name": s(c.get("name")), "cls": cls_name(c.get("class"))})
     save_portrait(os.path.join(GAME, "art/portraits", vid + ".png"), vid + "-portrait")
 
 # Site-side fixes for art that is out of date in the game repo: any file in

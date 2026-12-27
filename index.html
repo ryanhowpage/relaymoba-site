@@ -246,15 +246,15 @@ let V=[],cur='';
 function draw(){const L=V.filter(v=>!cur||v.cls===cur);
  grid.innerHTML=L.length?L.map(v=>`<a class="vt" href="codex/voyagers.html#v-${esc(v.id)}"><img src="assets/v/${esc(v.id)}-portrait.webp" alt="" loading="lazy" width="128" height="128"><span><b>${esc(v.name)}</b><i>${esc(v.cls)}</i></span></a>`).join(''):'<p class="empty">No Voyagers in that class yet.</p>';
  fil.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur?'true':'false'))}
-fetch('voyagers.json').then(r=>r.json()).then(v=>{if(!Array.isArray(v)||!v.length)return;V=v.slice().sort((a,b)=>a.name.localeCompare(b.name));
+const roster=fetch('voyagers.json').then(r=>r.json());
+roster.then(v=>{if(!Array.isArray(v)||!v.length)return;V=v.slice().sort((a,b)=>a.name.localeCompare(b.name));
  document.querySelectorAll('.vc').forEach(e=>e.textContent=v.length);
  const cls=ORDER.filter(c=>v.some(x=>x.cls===c));
  fil.innerHTML=['',...cls].map(c=>`<button class="chip" type="button" data-c="${esc(c)}">${c?esc(c):'All'}</button>`).join('');
  fil.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.c;draw()});draw()}).catch(()=>{});
 // Patch notes: newest 3 days, and the newest day on the hero card
-PatchNotes.load(document.getElementById('notes'),{limit:3});
 const tc=t=>String(t).replace(/^(New|Voyagers|Items|Systems):\s*/,'');
-fetch('patch-notes-days.json').then(r=>r.json()).then(d=>{const g=Array.isArray(d)&&d[0];if(!g)return;
+PatchNotes.load(document.getElementById('notes'),{file:'patch-notes-latest.json',roster}).then(d=>{const g=Array.isArray(d)&&d[0];if(!g)return;
  const when=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
  const news=(g.titles||[]).filter(t=>/^New:/.test(t)).map(tc),rest=(g.titles||[]).filter(t=>!/^New:/.test(t)).map(tc);
  const top=news.length?news:rest;

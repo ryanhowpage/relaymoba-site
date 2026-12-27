@@ -3,8 +3,8 @@
 The website of The Relay, served by GitHub Pages at https://relaymoba.com.
 
 - `index.html`: the page
-- `voyagers.json`: the main-branch Voyager roster, lore and kits
-- `patch-notes-days.json`: LIVE patch notes from main `data/patch_notes.json` (the in-game notes file) as one list per day, sorted New (releases) / each Voyager / each item / Systems. From `tools/update_patch_notes.py`
+- `voyagers.json`: the main-branch Voyager roster (id, name, class)
+- `patch-notes-days.json`: LIVE patch notes from main `data/patch_notes.json` (the in-game notes file) as one list per day, sorted New (releases) / each Voyager / each item / Systems. `patch-notes-latest.json`: the newest 3 days, for the home page. Both from `tools/update_patch_notes.py`
 - `patch-notes/`: Patch Notes page (home page shows the newest 3 days); renderer `assets/patch-notes.js` + `.css`
 - `codex/`: Item Codex, Voyager Codex and Build Creator, rebuilt from main by `tools/codex/build_codex.py`
 - `board/`: Strategy Board (map planner for Relay Prime, The Delta and The Spire; map art in `assets/board/`, captured top-down from the game)

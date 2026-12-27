@@ -11,8 +11,10 @@ sorted the way Ryan asked (12/8):
     Items    one bold header per item, A-Z
     Systems  everything else
 
-Voyager names (and their ability names) come from voyagers.json; item names come
-from codex/items.html. Both are rebuilt from main by the same workflow.
+Also writes patch-notes-latest.json: the newest 3 of those days, for the home page.
+
+Voyager names (and their ability names) come from codex/voyagers.html; item names
+come from codex/items.html. Both are rebuilt from main by the same workflow.
 Run hourly by .github/workflows/update-content.yml.
 """
 import json
@@ -34,13 +36,14 @@ COMMON = {"Passive", "Roll", "Dash", "Slam", "Spin", "Shield", "Blink", "Strike"
 
 
 def load_names():
-    voy = json.load(open(os.path.join(ROOT, "voyagers.json"), encoding="utf-8"))
+    html = open(os.path.join(ROOT, "codex", "voyagers.html"), encoding="utf-8").read()
+    voy = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))["v"]
     vnames, abil = [], {}
     for v in voy:
-        name = v["name"]
+        name = v["n"]
         vnames.append(name)
-        for a in v.get("kit", []):
-            n = (a.get("n") or "").strip()
+        for a in [v["pas"] or {}] + v["ab"]:
+            n = (a.get("name") or "").strip()
             if not n or n in COMMON or n == name:
                 continue
             if " " in n:  # single-word ability names are too often plain words
@@ -191,8 +194,9 @@ def main():
         day = {"date": g["date"], "titles": g["titles"], "count": len(g["notes"])}
         day.update(classify_day(g["notes"], vnames, abil, items))
         out.append(day)
-    with open(os.path.join(ROOT, "patch-notes-days.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False)
+    for name, part in (("patch-notes-days.json", out), ("patch-notes-latest.json", out[:3])):
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
+            json.dump(part, f, ensure_ascii=False)
     print("Wrote %d entries over %d days, newest: %s" % (len(entries), len(out), entries[0]["title"]))
 
 
