@@ -143,7 +143,7 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 
 <header class="hero" id="top">
   <img class="poster" src="assets/poster.jpg" alt="">
-  <video id="vid" src="assets/trailer.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline aria-label="Gameplay footage: team fights on Relay Prime, The Spire and The Delta"></video>
+  <video id="vid" src="assets/trailer.mp4" poster="assets/poster.jpg" preload="none" muted loop playsinline aria-label="Gameplay footage: team fights on Relay Prime, The Spire and The Delta"></video>
   <div class="wrap"><div class="col">
     <h1><img src="assets/logo-stacked.svg" alt="The Relay" width="380" height="243"></h1>
     <p class="tag">A positionless space MOBA. Pick any of <span class="vc">75</span> Voyagers, play any lane, and overload the enemy reactor core before they reach yours.</p>
@@ -155,7 +155,7 @@ section.band{padding:clamp(48px,6vw,80px) 0}
     <div class="live" id="live" hidden><span class="chip" id="live-patch"></span><span id="live-date"></span></div>
   </div></div>
   <aside class="panel win patchcard" id="pcard" hidden aria-label="Latest patch"><span class="eyebrow" id="pc-eye">Latest Patch</span><h3 id="pc-title"></h3><ul id="pc-list"></ul><a href="patch-notes/">Read Patch Notes →</a></aside>
-  <button class="btn sec pause" id="pause" type="button">Pause Video</button>
+  <button class="btn sec pause" id="pause" type="button">Play Video</button>
 </header>
 
 <dialog id="tdlg" aria-label="The Relay trailer"><button class="x" type="button" id="tclose" aria-label="Close trailer">✕</button><video id="tvid" src="assets/trailer-full.mp4" poster="assets/trailer-full-poster.jpg" controls playsinline preload="none"></video></dialog>
@@ -231,10 +231,12 @@ const OLD={'build-creator':'codex/builds.html','codex-items':'codex/items.html',
 const h=location.hash.slice(1);if(OLD[h])location.replace(OLD[h]);
 // hero video
 const vid=document.getElementById('vid'),pb=document.getElementById('pause');
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){vid.pause();vid.removeAttribute('autoplay');pb.textContent='Play Video'}
-pb.addEventListener('click',()=>{if(vid.paused){vid.play().catch(()=>{});pb.textContent='Pause Video'}else{vid.pause();pb.textContent='Play Video'}});
+vid.addEventListener('play',()=>pb.textContent='Pause Video');vid.addEventListener('pause',()=>pb.textContent='Play Video');
+// Phones, data savers and reduced motion load the clip only when someone presses play.
+if(!matchMedia('(max-width: 700px), (prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData)vid.play().catch(()=>{});
+pb.addEventListener('click',()=>{if(vid.paused)vid.play().catch(()=>{});else vid.pause()});
 const dlg=document.getElementById('tdlg'),tv=document.getElementById('tvid');
-document.getElementById('watch').addEventListener('click',()=>{vid.pause();pb.textContent='Play Video';if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');tv.play().catch(()=>{})});
+document.getElementById('watch').addEventListener('click',()=>{vid.pause();if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');tv.play().catch(()=>{})});
 const closeT=()=>{tv.pause();dlg.close?dlg.close():dlg.removeAttribute('open')};
 document.getElementById('tclose').addEventListener('click',closeT);
 dlg.addEventListener('close',()=>tv.pause());
