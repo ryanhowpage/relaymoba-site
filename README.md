@@ -11,5 +11,6 @@ The Ryan's Relay website, served by GitHub Pages at https://relaymoba.com.
 - `assets/`: trailer, map art, portraits, models and ability icons
 - `assets/site.css`: the shared skin (the game's Lit Hull design system: palette, chamfered corners, nav, footer, buttons) and `assets/logo-lockup.svg` (the game's logo, from `ui/relay_logo.gd`). Every page loads it
 - `tools/codex/restyle.py`: re-renders the three codex pages from the templates without the game, keeping their baked-in data (use after a style change)
+- `assets/stream.js` + `.css`: Ryan's Twitch stream on the home page. The channel name is `data-channel` on `#stream` in `index.html`; empty hides the section
 
 Only main-branch (LIVE) content goes here. BETA (DEV) content stays private.
