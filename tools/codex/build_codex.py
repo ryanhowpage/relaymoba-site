@@ -128,7 +128,6 @@ dev, champs = load_game(GAME)
 main, mchamps = load_game(PREV) if PREV else ({}, {})
 CMP = bool(PREV)
 kits = json.load(open(KITS, encoding="utf-8"))
-sha = subprocess.run(["git", "-C", GAME, "log", "-1", "--format=%h"], capture_output=True, text=True).stdout.strip() or "main"
 psha = subprocess.run(["git", "-C", PREV, "log", "-1", "--format=%h"], capture_output=True, text=True).stdout.strip() if PREV else ""
 ART = os.path.join(GAME, "art")
 os.makedirs("assets/items", exist_ok=True)
@@ -334,7 +333,7 @@ for cid, c in champs.items():
 voy.sort(key=lambda x: (ORDER.index(x["cls"]) if x["cls"] in ORDER else 99, x["n"]))
 
 BASE = open(os.path.join(HERE, "base.css"), encoding="utf-8").read()
-SRC = f"Read from the game's main branch (LIVE, commit {sha})" + (f" and compared with commit {psha}" if CMP else "")
+SRC = "Read from the game's main branch (LIVE)" + (f" and compared with commit {psha}" if CMP else "")
 
 
 def page(tpl, data, name):
