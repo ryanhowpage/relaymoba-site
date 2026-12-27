@@ -31,7 +31,7 @@ window.PatchNotes = (() => {
 
   function head(name, base, kind) {
     const id = kind === 'v' && ids[name];
-    const img = id ? `<img src="${base}assets/v/${esc(id)}-portrait.png" alt="" loading="lazy" width="28" height="28">` : '';
+    const img = id ? `<img src="${base}assets/v/${esc(id)}-portrait.webp" alt="" loading="lazy" width="28" height="28">` : '';
     return `<h4>${img}<b>${esc(name)}</b></h4>`;
   }
   const groups = (arr, term, base, kind) => arr.map(x => `<div class="grp">${head(x.name, base, kind)}${list(x.notes, term)}</div>`).join('');

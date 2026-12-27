@@ -26,14 +26,13 @@ def cls_name(v):
     return CLASS.get(t.lower(), t[:1].upper() + t[1:])
 
 
-def save_png(src, dst, size):
+def save_portrait(src, name):
     if not os.path.exists(src):
-        return False
+        return
     img = Image.open(src).convert("RGBA")
-    if img.size != (size, size):
-        img = img.resize((size, size), Image.LANCZOS)
-    img.save(dst, optimize=True)
-    return True
+    if img.size != (128, 128):
+        img = img.resize((128, 128), Image.LANCZOS)
+    img.save(os.path.join(OUT, name + ".webp"), "WEBP", quality=82)
 
 
 kits = json.load(open(KITS, encoding="utf-8"))
@@ -50,16 +49,16 @@ for c in sorted(kits, key=lambda c: s(c.get("name")).lower()):
         kit.append({"k": s(a.get("key")).upper(), "n": s(a.get("name"))})
     roster.append({"id": vid, "name": s(c.get("name")), "cls": cls_name(c.get("class")), "title": s(c.get("title")),
                    "faction": s(c.get("faction")), "desc": s(c.get("description")), "lore": s(c.get("lore")), "kit": kit})
-    save_png(os.path.join(GAME, "art/portraits", vid + ".png"), os.path.join(OUT, vid + "-portrait.png"), 128)
+    save_portrait(os.path.join(GAME, "art/portraits", vid + ".png"), vid + "-portrait")
 
 # Site-side fixes for art that is out of date in the game repo: any file in
-# tools/overrides/ (named like assets/v/, e.g. astronaut-portrait.png) wins.
+# tools/overrides/ (<id>-portrait.png) wins.
 # Delete an override once the game's own art is updated.
 ov = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides")
 if os.path.isdir(ov):
     for f in sorted(os.listdir(ov)):
-        if f.endswith(".png") or f.endswith(".webp"):
-            Image.open(os.path.join(ov, f)).save(os.path.join(OUT, f), optimize=True)
+        if f.endswith(".png"):
+            save_portrait(os.path.join(ov, f), f[:-4])
             print("override:", f)
 
 if not roster:
