@@ -1,7 +1,8 @@
 """Refresh the site's patch notes from the game's main branch (LIVE only).
 
-Reads data/patch_notes.json from ryanhowpage/MOBA-prototype main, the same file
-the in-game Patch Notes screen reads, and writes:
+Usage: python tools/update_patch_notes.py <game checkout>
+Reads data/patch_notes.json, the same file the in-game Patch Notes screen reads,
+and writes:
 
 - patch-notes.json: the raw entries ({date, title, notes}), newest first.
 - patch-notes-days.json: one combined list per day, sorted the way Ryan asked (12/8):
@@ -20,9 +21,7 @@ import json
 import os
 import re
 import sys
-import urllib.request
 
-SOURCE = "https://raw.githubusercontent.com/ryanhowpage/MOBA-prototype/main/data/patch_notes.json"
 KEEP_DAYS = 60
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -166,8 +165,8 @@ def classify_day(notes, vnames, abil, items):
 
 
 def main():
-    with urllib.request.urlopen(SOURCE, timeout=30) as r:
-        data = json.load(r)
+    with open(os.path.join(sys.argv[1], "data", "patch_notes.json"), encoding="utf-8") as f:
+        data = json.load(f)
     entries, days = [], []
     for e in data.get("entries", []):
         date = str(e.get("date", ""))
