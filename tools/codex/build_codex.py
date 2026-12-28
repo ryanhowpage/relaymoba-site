@@ -109,7 +109,8 @@ def icon(path, size, name):
     """Saves a small WebP copy as assets/<name>.webp and returns its address as seen from the codex pages."""
     if not os.path.exists(path):
         return None
-    im = Image.open(path).convert("RGBA")
+    im = Image.open(path)
+    im = im.convert("RGB" if im.mode == "RGB" else "RGBA")
     im.thumbnail((size, size), Image.LANCZOS)
     im.save(f"assets/{name}.webp", "WEBP", quality=82)
     return f"../assets/{name}.webp"
@@ -305,6 +306,7 @@ for cid, c in champs.items():
                     back=c.get("backstory", ""), col=color(c.get("color_tint")), st=stats, prof=prof, pas=pas, ab=ab, tal=tal, bl=bl,
                     pet=pet.get("display_name") if isinstance(pet, dict) else None, new=CMP and cid not in mchamps, chg=chg,
                     por=icon(f"{ART}/portraits/{cid}.png", 176, f"v/{cid}-large"),
+                    art=icon(f"{ART}/splash/{cid}.jpg", 1024, f"v/{cid}-splash"),
                     b={k: gv(k) for k in DEF}))
 voy.sort(key=lambda x: (ORDER.index(x["cls"]) if x["cls"] in ORDER else 99, x["n"]))
 

@@ -32,6 +32,8 @@ header.band h1{margin-bottom:6px}
 body.all .card.vc{margin-bottom:40px}
 .dban{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:end;padding:30px 32px;border:1px solid var(--line);border-radius:10px;corner-shape:bevel;overflow:hidden;background:radial-gradient(ellipse 55% 110% at 85% 55%,color-mix(in srgb,var(--tint) 45%,transparent),transparent 70%),linear-gradient(90deg,var(--bg) 20%,color-mix(in srgb,var(--tint) 10%,var(--panel)));min-height:260px}
 .dban .por{width:220px;height:220px;object-fit:cover;justify-self:end;border-radius:0;filter:drop-shadow(0 14px 28px rgba(0,0,0,.55))}
+.dban .art{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:50% 25%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.dban>div{position:relative}
 .dban .ey{font:600 11px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--chg)}
 .dban h3{font-size:clamp(40px,5vw,64px);line-height:1;margin:10px 0 0;letter-spacing:.01em}
 .dban .ttl{font:600 18px "Chakra Petch";color:var(--tint);margin-top:6px;font-size:18px}
@@ -81,7 +83,7 @@ section.pn,section.lg{padding-top:0}
 .empty{grid-column:1/-1}
 @media(max-width:1000px){.dcols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.vx{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}#list{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:thin}.lg,.side .grp{display:contents}.lg h2{display:none}.sv{grid-template-columns:36px auto;flex:none}.sv i{display:none}
- .dban{grid-template-columns:minmax(0,1fr);padding:22px 20px}.dban .por{position:absolute;right:-10px;top:10px;width:120px;height:120px;opacity:.9}.dban h3{padding-right:110px}.sgrid{grid-template-columns:1fr}.tal .row{grid-template-columns:1fr}.tal .lv{padding:0}}
+ .dban{grid-template-columns:minmax(0,1fr);padding:22px 20px}.dban .por{position:absolute;right:-10px;top:10px;width:120px;height:120px;opacity:.9}.dban h3{padding-right:110px}.dban .art{position:relative;order:-1;width:calc(100% + 40px);height:auto;aspect-ratio:16/9;margin:-22px -20px -40px;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}.dban .art~div h3{padding-right:0}.sgrid{grid-template-columns:1fr}.tal .row{grid-template-columns:1fr}.tal .lv{padding:0}}
 @media print{body.all .card.vc{display:flex}.side{display:none}.vx{display:block}}
 </style></head><body>
 <nav class="sitenav" aria-label="Main"><div class="wrap"><a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="The Relay" width="191" height="32"></a><div class="links"><a class="opt" href="../#modes">Modes</a><a href="voyagers.html" aria-current="page">Voyagers</a><a href="items.html">Items</a><a href="builds.html">Build Creator</a><a class="opt" href="../board/">Strategy Board</a><a href="../patch-notes/">Patch Notes</a><a href="../tournament/">Delta Cup</a><a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a><a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a></div></div></nav>
@@ -132,7 +134,7 @@ function card(v){
  const lore=`<section class="pn"><h4>Story</h4><div class="story"><p class="q">${esc(v.lore)}</p>${String(v.back||'').split('\n\n').filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div></section>`;
  const q=[v.n,v.cls,v.fac,v.title,v.prof,v.role,v.desc,v.pas?.name,v.pas?.text,...v.ab.map(a=>a.name+' '+a.text),...v.tal.flatMap(t=>t.opts.flat()),...v.bl.flatMap(b=>b.items.map(i=>i[2])),...v.st.map(s=>s.join(' '))].join(' ').toLowerCase();
  return `<article class="card vc" id="v-${esc(v.id)}" style="--tint:${esc(v.col)}" data-id="${esc(v.id)}" data-new="${v.new?1:0}" data-cls="${esc(v.cls)}" data-fac="${esc(v.fac)}" data-dmg="${esc(v.prof)}" data-q="${esc(q)}">
- <div class="dban"><div><span class="ey">Voyager · ${esc(v.cls)}</span><h3>${esc(v.n)}</h3><div class="ttl">${esc(v.title)}</div><div class="tags">${tags.join('')}</div><p class="d">${esc(v.desc)}</p></div><img class="por" src="${v.por||''}" alt="${esc(v.n)} portrait" loading="lazy"></div>
+ <div class="dban">${v.art?`<img class="art" src="${v.art}" alt="${esc(v.n)}" loading="lazy">`:''}<div><span class="ey">Voyager · ${esc(v.cls)}</span><h3>${esc(v.n)}</h3><div class="ttl">${esc(v.title)}</div><div class="tags">${tags.join('')}</div><p class="d">${esc(v.desc)}</p></div>${v.art?'':`<img class="por" src="${v.por||''}" alt="${esc(v.n)} portrait" loading="lazy">`}</div>
  ${v.chg?`<div class="chgl"><strong>Changed this update:</strong> ${esc(v.chg.join('; '))}</div>`:''}
  <div class="dcols"><div class="dcol"><section class="pn"><h4>Abilities <small>Values per rank, from the live game</small></h4><div class="in">${pas}${v.ab.map(ability).join('')}</div></section>${tal}</div>
  <div class="dcol"><section class="pn"><h4>Base Stats</h4><div class="sgrid">${v.st.map(s=>`<div><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}</div></section>${bl}${lore}</div></div>
