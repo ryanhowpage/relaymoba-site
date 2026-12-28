@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
-<style>/*BASECSS*/</style><script>if(window.self!==window.top){document.documentElement.classList.add("embed")}</script><style>html.embed h1{font-size:clamp(26px,3vw,36px)}</style></head><body>
+<style>/*BASECSS*/</style></head><body>
 <nav class="sitenav" aria-label="Main"><div class="wrap"><a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="The Relay" width="191" height="32"></a><div class="links"><a class="opt" href="../#modes">Modes</a><a href="voyagers.html">Voyagers</a><a href="items.html" aria-current="page">Items</a><a href="builds.html">Build Creator</a><a class="opt" href="../board/">Strategy Board</a><a href="../patch-notes/">Patch Notes</a><a href="../tournament/">Delta Cup</a><a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a><a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a></div></div></nav>
 <header class="band"><div class="wrap">
 <h1>Every item in the shop</h1>
@@ -39,10 +39,10 @@ const sorted=k=>I.filter(x=>x.c===k).sort((a,b)=>(b.new-a.new)||a.cost-b.cost||a
 const nNew=I.filter(x=>x.new).length,nChg=I.filter(x=>x.chg).length,nAct=I.filter(x=>x.act).length,nComp=I.filter(x=>x.t==='completed').length;
 document.getElementById('lede').textContent=`The shop has ${I.length} items${D.cmp?`: ${nNew} new and ${nChg} changed this update`:''}. Each card gives the full description, stats, cost, build path and active, read straight from the live game data.`;
 document.getElementById('figs').innerHTML=[[I.length,'items',''],...(D.cmp?[[nNew,'new this update','new'],[nChg,'changed this update','chg']]:[]),[nComp,'completed items',''],[nAct,'with an active',''],[D.forge.opts.length,'Forge Core stats','']].map(f=>`<div class="fig ${f[2]}"><div class="fig-n">${f[0]}</div><div class="fig-l">${f[1]}</div></div>`).join('');
-const tile=x=>`<a class="tile ${x.new?'n':x.chg?'c':''}" href="#i-${esc(x.id)}" title="${esc(x.n)}${x.new?' (new)':x.chg?' (changed)':''}"><img src="${IC[x.id]}" alt="${esc(x.n)}"></a>`;
+const tile=x=>`<a class="tile ${x.new?'n':x.chg?'c':''}" href="#i-${esc(x.id)}" title="${esc(x.n)}${x.new?' (new)':x.chg?' (changed)':''}"><img src="${IC[x.id]}" alt="${esc(x.n)}" loading="lazy"></a>`;
 document.getElementById('mosaic').innerHTML=SH.map(([k,t])=>{const L=sorted(k);const nn=L.filter(x=>x.new).length;return `<div class="mrow"><b>${esc(t.replace('Completed: ',''))}<small>${L.length} items${nn?`, ${nn} new`:''}</small></b><div class="tiles">${L.map(tile).join('')}</div></div>`}).join('');
 document.getElementById('links').innerHTML=SH.map(([k,t])=>`<a href="#s-${k}">${esc(t.replace('Completed: ',''))}<span>${sorted(k).length}</span></a>`).join('')+'<a href="#s-forge">Forge Core options</a>';
-const chip=(id,cls='')=>{const x=by[id];return x?`<a class="chip ${cls}" href="#i-${esc(id)}"><img src="${IC[id]}" alt="">${esc(x.n)} <em>${x.buy?x.cost+'g':'quest'}</em></a>`:esc(id)};
+const chip=(id,cls='')=>{const x=by[id];return x?`<a class="chip ${cls}" href="#i-${esc(id)}"><img src="${IC[id]}" alt="" loading="lazy">${esc(x.n)} <em>${x.buy?x.cost+'g':'quest'}</em></a>`:esc(id)};
 function path(x){
  if(!x.r.length)return '';
  const parts=x.r.reduce((s,id)=>s+(by[id]?by[id].cost:0),0), fee=x.cost-parts;
@@ -66,7 +66,7 @@ function card(x){
  const bp=path(x)+into+up;
  const st=x.st.map(s=>`<span class="st ${s[2]}"><b>${esc(s[0])}</b>${esc(s[1])}</span>`).join('');
  return `<article class="card ${x.new?'isnew':x.chg?'ischg':''}" id="i-${esc(x.id)}" data-new="${x.new?1:0}" data-cls="${esc(x.cls.join('|'))}" data-st="${esc(x.st.map(s=>s[1]).join('|'))}" data-q="${esc((x.n+' '+x.idn+' '+x.body.join(' ')+' '+x.st.map(s=>s.join(' ')).join(' ')+' '+x.eff.replace(/_/g,' ')+' '+x.cls.join(' ')+' '+x.voy.join(' ')+' '+x.t+' '+x.c).toLowerCase())}">
- <div class="hd"><img src="${IC[x.id]}" alt=""><div><h3>${esc(x.n)}</h3><div class="idn">${esc(x.idn)}</div><div class="tags">${tags.join('')}</div></div><div class="cost">${!x.buy?'Quest':x.cost?x.cost+'g':'Free'}<small>${esc(x.t)}</small></div></div>
+ <div class="hd"><img src="${IC[x.id]}" alt="" loading="lazy"><div><h3>${esc(x.n)}</h3><div class="idn">${esc(x.idn)}</div><div class="tags">${tags.join('')}</div></div><div class="cost">${!x.buy?'Quest':x.cost?x.cost+'g':'Free'}<small>${esc(x.t)}</small></div></div>
  ${st?`<div class="stats">${st}</div>`:''}
  ${x.fl?`<p class="fl">${esc(x.fl)}</p>`:''}
  <div class="body">${body}${actExtra}</div>

@@ -6,10 +6,9 @@ codex_kits.json comes from tools/codex/codex_dump.gd run in the game checkout
 (the game's own tooltip text, so numbers match what players see). With a
 previous checkout, items and Voyagers that are new or changed since then get
 marked; without one, no marks are shown. Writes codex/items.html,
-codex/voyagers.html and codex/builds.html. Only main (LIVE) content goes here.
+codex/voyagers.html and codex/builds.html, and their pictures under assets/items
+and assets/v. Only main (LIVE) content goes here.
 """
-import base64
-import io
 import json
 import os
 import re
@@ -106,14 +105,14 @@ def load_game(root):
     return items, champs
 
 
-def icon(path, size, q=82):
+def icon(path, size, name):
+    """Saves a small WebP copy as assets/<name>.webp and returns its address as seen from the codex pages."""
     if not os.path.exists(path):
         return None
     im = Image.open(path).convert("RGBA")
     im.thumbnail((size, size), Image.LANCZOS)
-    b = io.BytesIO()
-    im.save(b, "WEBP", quality=q)
-    return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+    im.save(f"assets/{name}.webp", "WEBP", quality=82)
+    return f"../assets/{name}.webp"
 
 
 def g(it, f):
@@ -129,10 +128,11 @@ dev, champs = load_game(GAME)
 main, mchamps = load_game(PREV) if PREV else ({}, {})
 CMP = bool(PREV)
 kits = json.load(open(KITS, encoding="utf-8"))
-sha = subprocess.run(["git", "-C", GAME, "log", "-1", "--format=%h"], capture_output=True, text=True).stdout.strip() or "main"
 psha = subprocess.run(["git", "-C", PREV, "log", "-1", "--format=%h"], capture_output=True, text=True).stdout.strip() if PREV else ""
 ART = os.path.join(GAME, "art")
-icons = {i: icon(os.path.join(ART, "items", i + ".png"), 80) for i in dev}
+os.makedirs("assets/items", exist_ok=True)
+os.makedirs("assets/v", exist_ok=True)
+icons = {i: icon(os.path.join(ART, "items", i + ".png"), 80, f"items/{i}") for i in dev}
 icons = {k: v for k, v in icons.items() if v}
 
 
@@ -293,10 +293,10 @@ for cid, c in champs.items():
     prof = "Energy" if share >= .55 else "Kinetic" if share <= .3 else "Mixed"
     ab = []
     for a in kit["abilities"]:
-        k = a["key"].lower()
-        ab.append(dict(a, icon=icon(f"{ART}/abilities/{cid}_c{k}.png", 64) or icon(f"{ART}/abilities/{cid}_{k}.png", 64)
-                          or icon(f"{ART}/abilities/{cid}_{k}1.png", 64)))
-    pas = dict(kit["passive"], icon=icon(f"{ART}/abilities/{cid}_passive.png", 64)) if kit["passive"] else None
+        k, name = a["key"].lower(), f"v/{cid}-{a['key']}"
+        ab.append(dict(a, icon=icon(f"{ART}/abilities/{cid}_c{k}.png", 64, name) or icon(f"{ART}/abilities/{cid}_{k}.png", 64, name)
+                          or icon(f"{ART}/abilities/{cid}_{k}1.png", 64, name)))
+    pas = dict(kit["passive"], icon=icon(f"{ART}/abilities/{cid}_passive.png", 64, f"v/{cid}-P")) if kit["passive"] else None
     tal = [{"lvl": t.get("level"), "opts": [[o.get("display_name", ""), o.get("description", "")] for o in t.get("options", [])]}
            for t in c.get("talents", []) if isinstance(t, dict)]
     bl = []
@@ -328,12 +328,12 @@ for cid, c in champs.items():
                     fac=c.get("faction", ""), role=c.get("story_role", ""), desc=c.get("description", ""), lore=c.get("lore", ""),
                     back=c.get("backstory", ""), col=color(c.get("color_tint")), st=stats, prof=prof, pas=pas, ab=ab, tal=tal, bl=bl,
                     pet=pet.get("display_name") if isinstance(pet, dict) else None, new=CMP and cid not in mchamps, chg=chg,
-                    por=icon(f"{ART}/portraits/{cid}.png", 176),
+                    por=icon(f"{ART}/portraits/{cid}.png", 176, f"v/{cid}-large"),
                     b={k: gv(k) for k in DEF}))
 voy.sort(key=lambda x: (ORDER.index(x["cls"]) if x["cls"] in ORDER else 99, x["n"]))
 
 BASE = open(os.path.join(HERE, "base.css"), encoding="utf-8").read()
-SRC = f"Read from the game's main branch (LIVE, commit {sha})" + (f" and compared with commit {psha}" if CMP else "")
+SRC = "Read from the game's main branch (LIVE)" + (f" and compared with commit {psha}" if CMP else "")
 
 
 def page(tpl, data, name):

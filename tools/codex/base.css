@@ -108,5 +108,4 @@ body nav.sitenav .links{flex:none;order:0;overflow:visible}
 body nav.sitenav a.brand{background:none;padding:0;border-radius:0}
 body nav.sitenav .links a{background:none;border-radius:0;font-size:14.5px}
 body nav.sitenav .links a.btn{background:linear-gradient(180deg,#6FD3FF,#3BA9E0);border-radius:6px;font-size:14.5px}
-html.embed nav.sitenav{display:none}
 body.nocmp .tile,body.nocmp .ptile{opacity:1;filter:none}

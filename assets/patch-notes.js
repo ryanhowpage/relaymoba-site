@@ -1,12 +1,13 @@
-// Renders patch-notes-days.json (built by tools/update_patch_notes.py) as one card per day:
+// Renders patch-notes-days.json or patch-notes-latest.json (built by tools/update_patch_notes.py) as one card per day:
 // New releases first, then each Voyager, each item, then Systems. Used by the home page
-// and /patch-notes/. Usage: PatchNotes.render(el, days, {limit, term, base}).
+// and /patch-notes/. Usage: PatchNotes.render(el, days, {term, base});
+// PatchNotes.load(el, {base, file, roster}), where roster is a promise of voyagers.json if the page already has one.
 window.PatchNotes = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}); };
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let ids = {};
-  const loadRoster = base => fetch(base + 'voyagers.json').then(r => r.json()).then(v => { for (const x of v) ids[x.name] = x.id; }).catch(() => {});
+  const loadRoster = (base, roster) => (roster || fetch(base + 'voyagers.json').then(r => r.json())).then(v => { for (const x of v) ids[x.name] = x.id; }).catch(() => {});
 
   function hl(s, term) {
     let h = esc(s);
@@ -31,7 +32,7 @@ window.PatchNotes = (() => {
 
   function head(name, base, kind) {
     const id = kind === 'v' && ids[name];
-    const img = id ? `<img src="${base}assets/v/${esc(id)}-portrait.png" alt="" loading="lazy" width="28" height="28">` : '';
+    const img = id ? `<img src="${base}assets/v/${esc(id)}-portrait.webp" alt="" loading="lazy" width="28" height="28">` : '';
     return `<h4>${img}<b>${esc(name)}</b></h4>`;
   }
   const groups = (arr, term, base, kind) => arr.map(x => `<div class="grp">${head(x.name, base, kind)}${list(x.notes, term)}</div>`).join('');
@@ -52,15 +53,14 @@ window.PatchNotes = (() => {
 
   function render(el, days, o = {}) {
     const t = (o.term || '').trim().toLowerCase();
-    let shown = days.map(g => filterDay(g, t)).filter(g => !t || size(g));
-    if (o.limit) shown = shown.slice(0, o.limit);
+    const shown = days.map(g => filterDay(g, t)).filter(g => !t || size(g));
     if (!shown.length) { el.innerHTML = `<p class="empty">No notes match “${esc(o.term)}”.</p>`; return; }
     el.innerHTML = shown.map((g, i) => day(g, i, {...o, term: (o.term || '').trim()})).join('');
   }
 
   function load(el, o = {}) {
     const base = o.base || '';
-    return Promise.all([fetch(base + 'patch-notes-days.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }), loadRoster(base)])
+    return Promise.all([fetch(base + (o.file || 'patch-notes-days.json'), {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }), loadRoster(base, o.roster)])
       .then(([d]) => { render(el, d, o); return d; })
       .catch(() => { el.textContent = 'Patch notes could not load.'; return null; });
   }

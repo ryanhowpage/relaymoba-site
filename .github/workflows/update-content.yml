@@ -1,8 +1,8 @@
 name: Update site from the game's main branch
 
-# Hourly: refreshes patch notes, and when main has new commits, rebuilds the
-# Voyager list (kit text from the game itself, via Godot) plus portraits and
-# ability icons, and the Item Codex, Voyager Codex and Build Creator pages. Only main (LIVE) content is used.
+# Hourly: when main has new commits, rebuilds the patch notes, the
+# Voyager list (kit text from the game itself, via Godot) plus portraits, and
+# the Item Codex, Voyager Codex and Build Creator pages with their icons. Only main (LIVE) content is used.
 
 on:
   schedule:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Rebuild Voyagers even if main has not changed
+        description: Rebuild everything even if main has not changed
         type: boolean
         default: false
 
@@ -36,15 +36,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The game repository is private. GAME_REPO_TOKEN is a fine-grained
-      # token with read-only Contents access to it (repo secret).
-      - name: Pull the latest main patch notes
-        env:
-          GAME_REPO_TOKEN: ${{ secrets.GAME_REPO_TOKEN }}
-        run: python tools/update_patch_notes.py
-
-      - name: Has main changed?
-        id: main
+      - name: Find the newest main commit
+        id: game
+        # The game repository is private. GAME_REPO_TOKEN is a fine-grained
+        # token with read-only Contents access to it (repo secret).
         env:
           GAME_REPO_TOKEN: ${{ secrets.GAME_REPO_TOKEN }}
         run: |
@@ -53,13 +48,31 @@ jobs:
           if [ -n "$GAME_REPO_TOKEN" ]; then auth="x-access-token:${GAME_REPO_TOKEN}@"; fi
           sha=$(git ls-remote "https://${auth}github.com/${GAME_REPO}" refs/heads/main | cut -f1)
           [ -n "$sha" ] || { echo "::error::Could not read the game's main branch (is GAME_REPO_TOKEN set?)"; exit 1; }
-          last=$(cat .game-main-sha 2>/dev/null || true)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          if [ "$sha" != "$last" ] || [ "${{ inputs.force }}" = "true" ]; then
+          echo "last=$(cat .game-main-sha 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+
+      # .game-main-sha is only committed along with a real change to the site.
+      # This remembers the main commits that were built and changed nothing.
+      - name: Was that commit already built?
+        if: steps.game.outputs.sha != steps.game.outputs.last
+        id: built
+        uses: actions/cache@v4
+        with:
+          path: ~/site-built
+          key: site-built-${{ steps.game.outputs.last }}-${{ steps.game.outputs.sha }}
+
+      - name: Has main changed?
+        id: main
+        env:
+          sha: ${{ steps.game.outputs.sha }}
+          last: ${{ steps.game.outputs.last }}
+          built: ${{ steps.built.outputs.cache-hit }}
+        run: |
+          if { [ "$sha" != "$last" ] && [ "$built" != "true" ]; } || [ "${{ inputs.force }}" = "true" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "main is still $sha; Voyagers are up to date."
+            echo "main is still $sha; the site is up to date."
           fi
 
       - name: Check out the game (main)
@@ -67,7 +80,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ env.GAME_REPO }}
-          ref: ${{ steps.main.outputs.sha }}
+          ref: ${{ steps.game.outputs.sha }}
           path: game
           token: ${{ secrets.GAME_REPO_TOKEN || github.token }}
 
@@ -103,23 +116,24 @@ jobs:
           ~/godot/godot --headless --path game res://zz/codex_dump.tscn
           test -s /tmp/codex_kits.json
 
-      - name: Rebuild voyagers.json, art and the codex pages
+      - name: Rebuild voyagers.json, art, the codex pages and patch notes
         if: steps.main.outputs.changed == 'true'
         run: |
           pip install --quiet pillow
           python tools/build_voyagers.py game /tmp/kits.json
           python tools/codex/build_codex.py game /tmp/codex_kits.json
-          echo "${{ steps.main.outputs.sha }}" > .game-main-sha
+          echo "${{ steps.game.outputs.sha }}" > .game-main-sha
+          # After the codex pages: the notes are grouped by their Voyager and item names.
+          python tools/update_patch_notes.py game
           rm -rf game
-          # Regroup the patch notes with the new roster and item names.
-          python tools/update_patch_notes.py
           # Put the new Voyager count in the page text and share preview.
           python tools/update_counts.py
 
       - name: Commit if anything changed
         run: |
+          touch ~/site-built
           git add -A
-          if git diff --cached --quiet; then
+          if git diff --cached --quiet -- . ':!.game-main-sha'; then
             echo "Site already up to date."
             exit 0
           fi

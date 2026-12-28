@@ -107,8 +107,7 @@ textarea{width:100%;min-height:120px;background:var(--panel2);color:var(--ink);b
 body nav.sitenav a.brand{background:none;padding:0;border:0;min-height:0}
 body nav.sitenav .links a{background:none}
 body nav.sitenav .links a.btn{background:linear-gradient(180deg,#6FD3FF,#3BA9E0)}
-html.embed nav.sitenav{display:none}
-</style><script>if(window.self!==window.top){document.documentElement.classList.add("embed")}</script><style>html.embed h1{font-size:clamp(26px,3vw,36px)}</style></head><body>
+</style></head><body>
 <nav class="sitenav" aria-label="Main"><div class="wrap"><a class="brand" href="../"><img src="../assets/logo-lockup.svg" alt="The Relay" width="191" height="32"></a><div class="links"><a class="opt" href="../#modes">Modes</a><a href="voyagers.html">Voyagers</a><a href="items.html">Items</a><a href="builds.html" aria-current="page">Build Creator</a><a class="opt" href="../board/">Strategy Board</a><a href="../patch-notes/">Patch Notes</a><a href="../tournament/">Delta Cup</a><a class="opt" href="https://discord.gg/hCCgKKyq9p">Discord</a><a class="btn pri" href="https://ewr1.vultrobjects.com/relay-updates/launcher/RelayLauncher.exe">Download</a></div></div></nav>
 <div class="top"><div><h1>Build Creator</h1><p class="sub">Pick a Voyager, start a new named build, add as many items as you like, and mark each one Starting buy, Core or Flex. Builds save in this browser as you go. Uses the live game's items and Voyagers.</p></div></div>
 <div class="wrap">
@@ -199,7 +198,7 @@ function shop(){
  const terms=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),c=$('fc').value,s=$('fs').value,t=$('ft').value;
  const L=IT.filter(i=>{const hay=(i.n+' '+i.idn+' '+i.body.join(' ')+' '+i.cls.join(' ')+' '+i.st.map(x=>x.join(' ')).join(' ')+' '+i.t+' '+i.c).toLowerCase();return terms.every(w=>hay.includes(w))&&(!c||i.cls.includes(c))&&(!s||i.s[s])&&(!t||(t==='boots'?i.c==='boots':t==='completed'?i.t==='completed'&&i.c!=='boots':i.t===t))}).sort((a,b)=>(b.t==='completed')-(a.t==='completed')||b.cost-a.cost);
  $('rc').textContent=`${L.length} items`;
- $('res').innerHTML=L.map(i=>`<button class="si" data-add="${i.id}" data-tip="${i.id}"><img src="${IC[i.id]}" alt=""><span><b>${esc(i.n)}${i.new?'<span class="tag n">New</span>':''}${i.act?`<span class="tag">Active ${i.act}s</span>`:''}</b><small>${esc(i.st.map(x=>x[0]+' '+x[1]).join(', ')||i.idn)}</small></span><span class="c">${i.cost}g</span></button>`).join('')||'<div class="empty">No items match.</div>';
+ $('res').innerHTML=L.map(i=>`<button class="si" data-add="${i.id}" data-tip="${i.id}"><img src="${IC[i.id]}" alt="" loading="lazy"><span><b>${esc(i.n)}${i.new?'<span class="tag n">New</span>':''}${i.act?`<span class="tag">Active ${i.act}s</span>`:''}</b><small>${esc(i.st.map(x=>x[0]+' '+x[1]).join(', ')||i.idn)}</small></span><span class="c">${i.cost}g</span></button>`).join('')||'<div class="empty">No items match.</div>';
 }
 function exportText(){const v=vby[st.v];let k=0;const SN=st.items.map(r=>by[r.id].noslot?0:++k);return `${v.n} (${v.cls})${st.name?' · '+st.name:''}\n${st.tag?st.tag+'\n':''}`+st.items.map((r,i)=>`${by[r.id].ward?'W':SN[i]&&SN[i]<=6?SN[i]:'-'}. ${by[r.id].n} [${r.role==='Start'?'Starting buy':r.role}] ${by[r.id].cost}g`).join('\n')+`\nTotal ${st.items.reduce((s,r)=>s+by[r.id].cost,0)}g`}
 function exportJson(){const S=st.items.filter(r=>r.role==='Start');const o={name:st.name||'Custom build',tag:st.tag||'',...(S.length?{start:[S[0].id,'']}:{}),core:st.items.filter(r=>r.role==='Core').map(r=>[r.id,'']),flex:st.items.filter(r=>r.role==='Flex').map(r=>[r.id,''])};return `"${st.v}": [${JSON.stringify(o)}]`}

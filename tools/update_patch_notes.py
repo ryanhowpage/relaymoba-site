@@ -1,10 +1,9 @@
 """Refresh the site's patch notes from the game's main branch (LIVE only).
 
-Reads data/patch_notes.json from ryanhowpage/MOBA-prototype main, the same file
-the in-game Patch Notes screen reads, and writes:
-
-- patch-notes.json: the raw entries ({date, title, notes}), newest first.
-- patch-notes-days.json: one combined list per day, sorted the way Ryan asked (12/8):
+Usage: python tools/update_patch_notes.py <game checkout>
+Reads data/patch_notes.json, the same file the in-game Patch Notes screen reads,
+and writes patch-notes-days.json: one combined list per day, newest first,
+sorted the way Ryan asked (12/8):
     New      new Voyagers, items and mechanics, in their final form only; other
              notes that day about a new Voyager or item are left out (the
              release supersedes them)
@@ -12,17 +11,17 @@ the in-game Patch Notes screen reads, and writes:
     Items    one bold header per item, A-Z
     Systems  everything else
 
-Voyager names (and their ability names) come from voyagers.json; item names come
-from codex/items.html. Both are rebuilt from main by the same workflow.
+Also writes patch-notes-latest.json: the newest 3 of those days, for the home page.
+
+Voyager names (and their ability names) come from codex/voyagers.html; item names
+come from codex/items.html. Both are rebuilt from main by the same workflow.
 Run hourly by .github/workflows/update-content.yml.
 """
 import json
 import os
 import re
 import sys
-import urllib.request
 
-SOURCE = "https://raw.githubusercontent.com/ryanhowpage/MOBA-prototype/main/data/patch_notes.json"
 KEEP_DAYS = 60
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,13 +36,14 @@ COMMON = {"Passive", "Roll", "Dash", "Slam", "Spin", "Shield", "Blink", "Strike"
 
 
 def load_names():
-    voy = json.load(open(os.path.join(ROOT, "voyagers.json"), encoding="utf-8"))
+    html = open(os.path.join(ROOT, "codex", "voyagers.html"), encoding="utf-8").read()
+    voy = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))["v"]
     vnames, abil = [], {}
     for v in voy:
-        name = v["name"]
+        name = v["n"]
         vnames.append(name)
-        for a in v.get("kit", []):
-            n = (a.get("n") or "").strip()
+        for a in [v["pas"] or {}] + v["ab"]:
+            n = (a.get("name") or "").strip()
             if not n or n in COMMON or n == name:
                 continue
             if " " in n:  # single-word ability names are too often plain words
@@ -166,13 +166,8 @@ def classify_day(notes, vnames, abil, items):
 
 
 def main():
-    req = urllib.request.Request(SOURCE)
-    # The game repository is private: the workflow passes a read-only token.
-    token = os.environ.get("GAME_REPO_TOKEN", "").strip()
-    if token:
-        req.add_header("Authorization", "token " + token)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.load(r)
+    with open(os.path.join(sys.argv[1], "data", "patch_notes.json"), encoding="utf-8") as f:
+        data = json.load(f)
     entries, days = [], []
     for e in data.get("entries", []):
         date = str(e.get("date", ""))
@@ -183,8 +178,6 @@ def main():
         entries.append({"date": date, "title": str(e.get("title", "")), "notes": [str(n) for n in e.get("notes", [])]})
     if not entries:
         sys.exit("No patch notes found; leaving the site as it is.")
-    with open(os.path.join(ROOT, "patch-notes.json"), "w", encoding="utf-8") as f:
-        json.dump(entries, f, ensure_ascii=False)
 
     vnames, abil, items = load_names()
     grouped = []
@@ -201,8 +194,9 @@ def main():
         day = {"date": g["date"], "titles": g["titles"], "count": len(g["notes"])}
         day.update(classify_day(g["notes"], vnames, abil, items))
         out.append(day)
-    with open(os.path.join(ROOT, "patch-notes-days.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False)
+    for name, part in (("patch-notes-days.json", out), ("patch-notes-latest.json", out[:3])):
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
+            json.dump(part, f, ensure_ascii=False)
     print("Wrote %d entries over %d days, newest: %s" % (len(entries), len(out), entries[0]["title"]))
 
 
