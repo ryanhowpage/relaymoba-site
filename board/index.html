@@ -109,12 +109,12 @@ textarea#notes{width:100%;height:100%;min-height:260px;resize:none;background:va
       <select id="mapSel" aria-label="Map">
         <option value="prime">Relay Prime (5v5)</option>
         <option value="delta">The Delta (3v3v3)</option>
-        <option value="spire">The Spire (1v1 To 4v4)</option>
+        <option value="spire">The Spire (1v1 To 5v5)</option>
       </select>
     </label>
     <label class="sel" id="sizeWrap" hidden>Team Size
       <select id="sizeSel" aria-label="Team size">
-        <option value="1">1v1</option><option value="2">2v2</option><option value="3" selected>3v3</option><option value="4">4v4</option>
+        <option value="1">1v1</option><option value="2">2v2</option><option value="3" selected>3v3</option><option value="4">4v4</option><option value="5">5v5</option>
       </select>
     </label>
   </div>
@@ -203,7 +203,7 @@ const MAPS = {
     teams: {blue: {base: [150, 1240], toward: [700, 700]}, red: {base: [1250, 160], toward: [700, 700]}}},
   delta: {name: 'The Delta', img: '../assets/board/delta.jpg', w: 1500, h: 1200, size: 3,
     teams: {blue: {base: [240, 1035], toward: [750, 700]}, red: {base: [1260, 1035], toward: [750, 700]}, green: {base: [750, 190], toward: [750, 700]}}},
-  spire: {name: 'The Spire', img: '../assets/board/spire.jpg', w: 1600, h: 544, size: 3, sizes: [1, 2, 3, 4],
+  spire: {name: 'The Spire', img: '../assets/board/spire.jpg', w: 1600, h: 544, size: 3, sizes: [1, 2, 3, 4, 5],
     teams: {blue: {base: [215, 266], toward: [800, 266]}, red: {base: [1385, 266], toward: [800, 266]}}},
 };
 const COLORS = ['#ffc857', '#4d8cff', '#ff5247', '#73e680', '#eef1fb', '#b07bff', '#4fc3f7'];
@@ -229,9 +229,9 @@ function defaultTokens(id, size, keep) {
   const m = MAPS[id], out = [];
   for (const [team, t] of Object.entries(m.teams)) {
     const [bx, by] = t.base, dx = t.toward[0] - bx, dy = t.toward[1] - by;
-    const a0 = Math.atan2(dy, dx), r = m.w * ({prime: 0.115, delta: 0.085, spire: 0.07}[id]);
+    const a0 = Math.atan2(dy, dx), r = m.w * ({prime: 0.115, delta: 0.085, spire: size > 4 ? 0.09 : 0.07}[id]);
     for (let i = 0; i < size; i++) {
-      const spread = size === 1 ? 0 : (i / (size - 1) - 0.5) * (id === 'spire' ? 2.0 : 1.9);
+      const spread = size === 1 ? 0 : (i / (size - 1) - 0.5) * (id === 'spire' ? (size > 4 ? 2.2 : 2.0) : 1.9);
       const a = a0 + spread;
       const old = keep && keep.find((k) => k.team === team && k.n === i + 1);
       out.push({id: uid(), team, n: i + 1, x: Math.round(bx + Math.cos(a) * r), y: Math.round(by + Math.sin(a) * r),
@@ -685,7 +685,7 @@ mq.addEventListener('change', mqf); mqf();
 function buildSwatches() {
   const w = $('#swatches'); w.replaceChildren();
   for (const c of COLORS) {
-    const b = document.createElement('button'); b.className = 'swatch'; b.style.background = c; b.title = 'Colour ' + c;
+    const b = document.createElement('button'); b.className = 'swatch'; b.style.background = c; b.title = 'Color ' + c;
     b.setAttribute('aria-pressed', c === color);
     b.onclick = () => { color = c; buildSwatches(); };
     w.appendChild(b);
