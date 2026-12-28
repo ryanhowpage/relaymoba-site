@@ -43,16 +43,6 @@ for c in sorted(kits, key=lambda c: s(c.get("name")).lower()):
     roster.append({"id": vid, "name": s(c.get("name")), "cls": cls_name(c.get("class"))})
     save_portrait(os.path.join(GAME, "art/portraits", vid + ".png"), vid + "-portrait")
 
-# Site-side fixes for art that is out of date in the game repo: any file in
-# tools/overrides/ (<id>-portrait.png) wins.
-# Delete an override once the game's own art is updated.
-ov = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides")
-if os.path.isdir(ov):
-    for f in sorted(os.listdir(ov)):
-        if f.endswith(".png"):
-            save_portrait(os.path.join(ov, f), f[:-4])
-            print("override:", f)
-
 if not roster:
     sys.exit("No Voyagers found; leaving the site as it is.")
 with open("voyagers.json", "w", encoding="utf-8") as f:
