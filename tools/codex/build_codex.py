@@ -168,8 +168,7 @@ def first_res(path):
 
 
 builds = first_res(os.path.join(GAME, "data", "items", "champion_builds.tres")).get("builds", {})
-recs = first_res(os.path.join(GAME, "data", "items", "shop_rules.tres")).get("recommended_builds", {})
-cls_of, voy_of = {}, {}
+voy_of = {}
 for cid, paths in builds.items():
     c = champs.get(cid)
     if not c:
@@ -177,36 +176,14 @@ for cid, paths in builds.items():
     for p in paths:
         ids = [p[k][0] for k in ("start", "boots") if k in p] + [x[0] for k in ("core", "flex") for x in p.get(k, [])]
         for iid in ids:
-            cls_of.setdefault(iid, set()).add(c["champion_class"])
             voy_of.setdefault(iid, set()).add(c["display_name"])
-for k, ids in recs.items():
-    if k != "default":
-        for iid in ids:
-            cls_of.setdefault(iid, set()).add(k)
-derived, changed = {}, True
-while changed:
-    changed = False
-    for iid in dev:
-        if iid in cls_of:
-            continue
-        acc = set()
-        for p in into.get(iid, []):
-            acc |= cls_of.get(p, set()) | derived.get(p, set())
-        if acc and derived.get(iid) != acc:
-            derived[iid] = acc
-            changed = True
-FALL = {"kinetic": ["Marksman", "Fighter", "Assassin"], "fighter": ["Fighter", "Assassin"], "energy": ["Mage"],
-        "defense": ["Tank", "Engage", "Warden"], "support": ["Enchanter", "Warden"], "nebula": ["Assassin", "Marksman", "Mage"]}
 
 
-def suited(iid, it):
-    if it["tier"] == "consumable" or it.get("ward_slot"):
-        return ORDER, "any"
-    if iid in cls_of:
-        return [c for c in ORDER if c in cls_of[iid]], "builds"
-    if iid in derived:
-        return [c for c in ORDER if c in derived[iid]], "parts"
-    return FALL.get(cat(it), []), "stats"
+def shop_classes(it):
+    # Match Shop.classes_of, keeping the Codex's display order.
+    if it["tier"] == "consumable":
+        return ORDER
+    return [c for c in ORDER if c in it.get("shop_classes", [])]
 
 
 def item_changes(m, it):
@@ -239,7 +216,6 @@ for i, it in dev.items():
             stats.append([a, b, KINDS[f]])
     paras = [p.strip() for p in (it.get("description") or "").split("\n\n") if p.strip()]
     act = it.get("active") if isinstance(it.get("active"), dict) else None
-    cl, src = suited(i, it)
     items.append(dict(id=i, n=it.get("display_name", i), t=it["tier"], c=cat(it), cost=it.get("cost", 0), r=it.get("recipe") or [],
                       into=sorted(into.get(i, []), key=lambda x: (dev[x].get("cost", 0), x)), idn=it.get("identity", ""),
                       fl=paras[0] if len(paras) > 1 else "", body=paras[1:] if len(paras) > 1 else paras, st=stats,
@@ -247,7 +223,7 @@ for i, it in dev.items():
                       ward=bool(it.get("ward_slot")), buy=it.get("purchasable", True), stack=it.get("max_stack", 1),
                       eff=it.get("effect", "none"), act={"cd": act.get("cooldown"), "kind": act.get("kind")} if act else None,
                       new=CMP and i not in main, chg=item_changes(main[i], it) if CMP and i in main else None,
-                      up=it.get("upgrades_to", ""), cls=cl, clsrc=src, voy=sorted(voy_of.get(i, []))))
+                      up=it.get("upgrades_to", ""), cls=shop_classes(it), voy=sorted(voy_of.get(i, []))))
 
 FR = [os.path.join(GAME, "data", "forge_rules.tres"), os.path.join(GAME, "data", "items", "forge_rules.tres")]
 fr = open(next(f for f in FR if os.path.exists(f)), encoding="utf-8").read()
