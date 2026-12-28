@@ -1,5 +1,7 @@
 import re, json
 def parse_val(s):
+    if s.startswith("PackedStringArray(") and s.endswith(")"):
+        return json.loads("[" + s[len("PackedStringArray("):-1] + "]")
     s = re.sub(r'(?:Ext|Sub)Resource\("([^"]+)"\)', r'"@\1"', s)
     s = re.sub(r'\bnull\b', 'null', s)
     try: return json.loads(s)

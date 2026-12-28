@@ -70,7 +70,7 @@ function card(x){
  ${st?`<div class="stats">${st}</div>`:''}
  ${x.fl?`<p class="fl">${esc(x.fl)}</p>`:''}
  <div class="body">${body}${actExtra}</div>
- ${x.cls.length?`<div class="suit"><span class="lbl">Suited for${x.clsrc==='builds'?'':x.clsrc==='any'?' (utility for every class)':x.clsrc==='parts'?' (via what it builds into)':' (by its stats)'}:</span>${x.cls.map(c=>`<span class="cl">${esc(c)}</span>`).join('')}</div>`:''}
+ ${x.cls.length?`<div class="suit"><span class="lbl">Suited for:</span>${x.cls.map(c=>`<span class="cl">${esc(c)}</span>`).join('')}</div>`:''}
  ${x.voy.length?`<div class="voy">In the recommended builds of ${x.voy.length} Voyager${x.voy.length>1?'s':''}: ${esc(x.voy.join(', '))}</div>`:''}
  ${x.chg?`<div class="chgl"><strong>Changed this update:</strong> ${esc(x.chg.join('; '))}</div>`:''}
  ${bp?`<div class="bp">${bp}</div>`:''}
