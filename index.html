@@ -38,7 +38,7 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 .chip[aria-pressed=true]{background:var(--accent);color:#06121E}
 /* hero */
 .hero{position:relative;min-height:min(820px,92vh);overflow:hidden;isolation:isolate;border-bottom:1px solid var(--edge);display:flex;align-items:center}
-.hero video,.hero .poster{position:absolute;top:0;right:0;width:66%;height:100%;object-fit:cover;z-index:-2}
+.hero .poster{position:absolute;top:0;right:0;width:66%;height:100%;object-fit:cover;z-index:-2}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--void) 0%,var(--void) 34%,rgba(11,15,26,.55) 44%,transparent 62%),radial-gradient(ellipse 40% 60% at 12% 40%,rgba(122,92,194,.18),transparent 70%),linear-gradient(180deg,transparent 80%,var(--void))}
 .hero .wrap{width:100%;padding-top:48px;padding-bottom:64px}
 .hero .col{max-width:520px}
@@ -48,7 +48,7 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 .dl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:30px;min-height:72px;padding:12px 26px;border-radius:var(--r-ctl);corner-shape:bevel;background:linear-gradient(180deg,#6FD3FF,#3BA9E0);border:1px solid #9BE2FF;color:#06121E;box-shadow:0 0 40px rgba(79,195,247,.25)}
 .dl:hover{background:linear-gradient(180deg,#8FDDFF,#4FB7EA)}
 .dl b{display:flex;align-items:center;gap:12px;font:700 30px/1 'Chakra Petch',sans-serif}
-.dl b svg{width:26px;height:26px}
+.dl b svg{width:26px;height:26px;flex:none}
 .dl span{font:600 14px/1.35 Inter,sans-serif;text-align:right}
 .sec2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .sec2 .btn{justify-content:flex-start}
@@ -59,7 +59,6 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 .patchcard ul{margin:0;padding-left:18px;color:var(--t2);font-size:14px;line-height:1.7}
 .patchcard a{display:inline-block;margin-top:12px;color:var(--accent);font-weight:600;font-size:14px}
 .patchcard[hidden]{display:none}
-.pause{position:absolute;right:max(2.5vw,16px);bottom:24px;height:38px;padding:0 14px;font-size:13px;background:rgba(14,19,34,.85)}
 /* facts */
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:28px 0 0}
 .facts div{padding:18px 20px}
@@ -76,10 +75,10 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 /* voyagers */
 #the-codex{background:radial-gradient(ellipse 50% 60% at 85% 10%,rgba(122,92,194,.16),transparent 70%)}
 .filters{display:flex;gap:6px;margin-top:24px;flex-wrap:wrap}
-.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:16px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:16px}
 .vt{display:block;border-radius:var(--r-panel);corner-shape:bevel;overflow:hidden;border:1px solid var(--edge);background:var(--panel-solid);transition:border-color .15s,transform .15s}
 .vt:hover,.vt:focus-visible{border-color:var(--accent60);transform:translateY(-2px)}
-.vt img{width:100%;aspect-ratio:1;display:block;object-fit:cover;background:var(--inset)}
+.vt img{width:100%;height:auto;aspect-ratio:16/9;display:block;object-fit:cover;background:var(--inset)}
 .vt span{display:block;padding:7px 9px 9px}
 .vt b{display:block;font:600 14px/1.2 'Chakra Petch',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vt i{font-style:normal;color:var(--t3);font-size:12px}
@@ -107,17 +106,15 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 @media(max-width:900px){.modes,.tools{grid-template-columns:minmax(0,1fr)}.cup{grid-template-columns:minmax(0,1fr);padding:24px 20px}}
 @media(max-width:700px){
  .hero{display:block;min-height:0}
- .hero video{position:relative;width:100%;height:260px;display:block}
- .hero .poster{height:260px;width:100%}
- .hero::after{background:linear-gradient(180deg,transparent 110px,var(--void) 260px)}
+ .hero .poster{position:relative;display:block;height:300px;width:100%}
+ .hero::after{background:linear-gradient(180deg,transparent 170px,var(--void) 300px)}
  .hero .wrap{padding-top:0;margin-top:-60px;padding-bottom:36px}
  .hero p.tag{font-size:16px;margin-top:14px}
  .dl{min-height:64px;padding:10px 18px}.dl b{font-size:26px}.dl span{font-size:12px}
  .sec2{grid-template-columns:minmax(0,1fr)}
- .pause{top:12px;bottom:auto}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
- .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
- .vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.filters .chip{flex:none}
+ .vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .head .more{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vt{transition:none}}
@@ -143,8 +140,7 @@ section.band{padding:clamp(48px,6vw,80px) 0}
 </div></nav>
 
 <header class="hero" id="top">
-  <img class="poster" src="assets/poster.jpg" alt="">
-  <video id="vid" src="assets/trailer.mp4" poster="assets/poster.jpg" preload="none" muted loop playsinline aria-label="Gameplay footage: team fights on Relay Prime, The Spire and The Delta"></video>
+  <img class="poster" src="assets/hero.jpg" alt="" width="1220" height="1080">
   <div class="wrap"><div class="col">
     <h1><img src="assets/logo-stacked.svg" alt="The Relay" width="380" height="243"></h1>
     <p class="tag">A positionless space MOBA. Pick any of <span class="vc">75</span> Voyagers, play any lane, and overload the enemy reactor core before they reach yours.</p>
@@ -156,7 +152,6 @@ section.band{padding:clamp(48px,6vw,80px) 0}
     <div class="live" id="live" hidden><span class="chip" id="live-patch"></span><span id="live-date"></span></div>
   </div></div>
   <aside class="panel win patchcard" id="pcard" hidden aria-label="Latest patch"><span class="eyebrow" id="pc-eye">Latest Patch</span><h3 id="pc-title"></h3><ul id="pc-list"></ul><a href="patch-notes/">Read Patch Notes →</a></aside>
-  <button class="btn sec pause" id="pause" type="button">Play Video</button>
 </header>
 
 <dialog id="tdlg" aria-label="The Relay trailer"><button class="x" type="button" id="tclose" aria-label="Close trailer">✕</button><video id="tvid" src="assets/trailer-full.mp4" poster="assets/trailer-full-poster.jpg" controls playsinline preload="none"></video></dialog>
@@ -181,9 +176,9 @@ section.band{padding:clamp(48px,6vw,80px) 0}
   <h2>Three Ways to Fight for the Relay</h2>
   <p class="lead">One download plays every mode. Play online with friends, or offline against bots. Bots fill every seat a person doesn't take.</p>
   <div class="modes">
-    <article class="panel mode"><div class="bar" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--red)"></i></div><img src="assets/mode-5v5.jpg" alt="Top-down view of Relay Prime: three lanes and the jungle between them" loading="lazy"><div class="t"><span class="eyebrow">5v5 · Relay Prime</span><h3>The Classic War</h3><p>Two teams, three lanes and a jungle full of neutral objectives. Break through towers and gates, then destroy the enemy core. Matches run 25 to 35 minutes.</p></div></article>
-    <article class="panel mode"><div class="bar" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--green)"></i><i style="background:var(--red)"></i></div><img src="assets/mode-3v3v3.jpg" alt="Top-down view of The Delta: three lanes forming a triangle, with a base in each corner" loading="lazy"><div class="t"><span class="eyebrow">3v3v3 · The Delta</span><h3>Three Teams, One Triangle</h3><p>Our experimental mode: Blue, Green and Red share a three-sided map. Every fight has a third party watching, so pick your moment.</p></div></article>
-    <article class="panel mode"><div class="bar" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--red)"></i></div><img src="assets/mode-spire.jpg" alt="Top-down view of The Spire: one straight lane with each team's base, core and two towers" loading="lazy"><div class="t"><span class="eyebrow">1v1 to 5v5 · The Spire</span><h3>One Lane, No Hiding</h3><p>A single lane at any team size. Duel a friend, practice a new Voyager, or brawl 5v5 with nowhere to run.</p></div></article>
+    <article class="panel mode"><div class="bar" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--red)"></i></div><img src="assets/mode-5v5.jpg" alt="A fight beside a red tower in a lane on Relay Prime" loading="lazy"><div class="t"><span class="eyebrow">5v5 · Relay Prime</span><h3>The Classic War</h3><p>Two teams, three lanes and a jungle full of neutral objectives. Break through towers and gates, then destroy the enemy core. Matches run 25 to 35 minutes.</p></div></article>
+    <article class="panel mode"><div class="bar" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--green)"></i><i style="background:var(--red)"></i></div><img src="assets/mode-3v3v3.jpg" alt="A fight between the furnaces in the jungle of The Delta" loading="lazy"><div class="t"><span class="eyebrow">3v3v3 · The Delta</span><h3>Three Teams, One Triangle</h3><p>Our experimental mode: Blue, Green and Red share a three-sided map. Every fight has a third party watching, so pick your moment.</p></div></article>
+    <article class="panel mode"><div class="bar" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--red)"></i></div><img src="assets/mode-spire.jpg" alt="A team fight around the beacon in the middle of The Spire" loading="lazy"><div class="t"><span class="eyebrow">1v1 to 5v5 · The Spire</span><h3>One Lane, No Hiding</h3><p>A single lane at any team size. Duel a friend, practice a new Voyager, or brawl 5v5 with nowhere to run.</p></div></article>
   </div>
 </div></section>
 
@@ -240,14 +235,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // Old links into the embedded codex now open the codex pages.
 const OLD={'build-creator':'codex/builds.html','codex-items':'codex/items.html','codex-voyagers':'codex/voyagers.html'};
 const h=location.hash.slice(1);if(OLD[h])location.replace(OLD[h]);
-// hero video
-const vid=document.getElementById('vid'),pb=document.getElementById('pause');
-vid.addEventListener('play',()=>pb.textContent='Pause Video');vid.addEventListener('pause',()=>pb.textContent='Play Video');
-// Phones, data savers and reduced motion load the clip only when someone presses play.
-if(!matchMedia('(max-width: 700px), (prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData)vid.play().catch(()=>{});
-pb.addEventListener('click',()=>{if(vid.paused)vid.play().catch(()=>{});else vid.pause()});
 const dlg=document.getElementById('tdlg'),tv=document.getElementById('tvid');
-document.getElementById('watch').addEventListener('click',()=>{vid.pause();if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');tv.play().catch(()=>{})});
+document.getElementById('watch').addEventListener('click',()=>{if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');tv.play().catch(()=>{})});
 const closeT=()=>{tv.pause();dlg.close?dlg.close():dlg.removeAttribute('open')};
 document.getElementById('tclose').addEventListener('click',closeT);
 dlg.addEventListener('close',()=>tv.pause());
@@ -257,7 +246,7 @@ const ORDER=['Tank','Engage','Warden','Fighter','Assassin','Marksman','Mage','En
 const grid=document.getElementById('vgrid'),fil=document.getElementById('vfil');
 let V=[],cur='';
 function draw(){const L=V.filter(v=>!cur||v.cls===cur);
- grid.innerHTML=L.length?L.map(v=>`<a class="vt" href="codex/voyagers.html#v-${esc(v.id)}"><img src="assets/v/${esc(v.id)}-portrait.webp" alt="" loading="lazy" width="128" height="128"><span><b>${esc(v.name)}</b><i>${esc(v.cls)}</i></span></a>`).join(''):'<p class="empty">No Voyagers in that class yet.</p>';
+ grid.innerHTML=L.length?L.map(v=>`<a class="vt" href="codex/voyagers.html#v-${esc(v.id)}"><img src="assets/v/${esc(v.id)}-tile.webp" alt="" loading="lazy" width="400" height="225"><span><b>${esc(v.name)}</b><i>${esc(v.cls)}</i></span></a>`).join(''):'<p class="empty">No Voyagers in that class yet.</p>';
  fil.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur?'true':'false'))}
 const roster=fetch('voyagers.json').then(r=>r.json());
 roster.then(v=>{if(!Array.isArray(v)||!v.length)return;V=v.slice().sort((a,b)=>a.name.localeCompare(b.name));
