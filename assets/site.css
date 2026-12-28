@@ -1,4 +1,4 @@
-/* Ryan's Relay site skin: the game's Lit Hull design system (core/dark_relay.gd, Dec 18 2026).
+/* The Relay site skin: the game's Lit Hull design system (core/dark_relay.gd, Dec 18 2026).
    Load it AFTER a page's own styles. It sets the palette (the old variable names are kept and point at
    the game's tokens), the shared nav and footer, buttons and the chamfered corners the game uses.
    Rules from the game: cyan means "clickable or focused" only; team colors (blue, red, green) only mean
