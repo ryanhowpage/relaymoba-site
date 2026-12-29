@@ -64,6 +64,13 @@ test('shared Spire board can be undone and redone from another map', async () =>
   assert.equal(run('stepHistory(undo, redo); B().notes'), 'mine');
   assert.equal(run('stepHistory(redo, undo); B().size'), 2);
 });
+test('a shared board keeps circles added past the team size', async () => {
+  for (const [m, size] of [['prime', 5], ['delta', 3], ['spire', 1]]) {
+    const run = await openBoard({m, s:size, t:Array.from({length:size+2}, (_, i) => ['b',i,4,0,0])});
+    assert.equal(run('mapId'), m);
+    assert.equal(run('B().tokens.length'), size + 2);
+  }
+});
 test('damaged links leave the active map and saved board intact', async () => {
   for (const bad of [{d:[null]}, {d:[{type:'arrow',w:5,color:'#ffc857',pts:[[1,2]]}]},
     {k:[null]}, {x:[{}]}, {s:999}, {t:[['b','oops',2]]}, {m:'constructor'}]) {

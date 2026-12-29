@@ -734,7 +734,8 @@ async function decodeBoard(code) {
     if (!Array.isArray(row) || !point(row[1], row[2]) || !['b', 'r', 'g'].includes(row[0])) throw new Error('bad token');
     const team = full[row[0]];
     count[team] = (count[team] || 0) + 1;
-    if (!map.teams[team] || count[team] > size) throw new Error('bad team');
+    // Add Circle can put more circles on a team than the size picker does.
+    if (!map.teams[team] || count[team] > 50) throw new Error('bad team');
     const v = typeof row[3] === 'string' && Object.hasOwn(vyById, row[3]) ? row[3] : null;
     return {id: uid(), team, n: count[team], x: row[1], y: row[2], v, hidden: !!row[4]};
   });
