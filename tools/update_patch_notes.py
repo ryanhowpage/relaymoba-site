@@ -76,7 +76,7 @@ def classify_day(notes, vnames, abil, items):
     find_voy = finder(list(vnames) + list(alias))
     find_abil = finder(abil)
     new, new_names, rest = [], set(), []
-    for n in notes:
+    for title, n in notes:
         m = NEW_RE.match(n)
         if m:
             text = re.sub(r"^New (\w+) on (?:DEV|the DEV BUILD)", r"New \1", n)
@@ -91,11 +91,11 @@ def classify_day(notes, vnames, abil, items):
             new_names.add(alias.get(JOIN_RE.match(n).group(1), JOIN_RE.match(n).group(1)))
             new.append(n)
         else:
-            rest.append(n)
+            rest.append((title, n))
     voy, itm, systems = {}, {}, []
     new_voy, new_itm = {}, {}
     adjust = re.compile(r"\(was |\bno longer\b|^(Fixed|Bug fix)\b|\bnow\b", re.I)
-    for n in rest:
+    for title, n in rest:
         if n.rstrip().endswith(":") and len(n) < 90:
             continue  # a lead-in line ("Buffs for ...:"); its items follow on their own lines
         ih = find_item(n)
@@ -108,6 +108,16 @@ def classify_day(notes, vnames, abil, items):
         vh = [(p, alias.get(x, x)) for p, x in find_voy(masked)] + [(p, abil[x]) for p, x in ah]
         vset = sorted({x for _, x in vh})
         iset = sorted({x for _, x in ih})
+        # An entry can split a change across several sentences. Keep the
+        # explicit section heading for lines with no names of their own.
+        if not vh and not ih:
+            section, _, name = title.partition(": ")
+            if section == "New" and name in new_names:
+                section = "Voyagers" if name in vnames else "Items"
+            if section == "Voyagers" and alias.get(name, name) in vnames:
+                vset = [alias.get(name, name)]
+            elif section == "Items" and name:
+                iset = [name]
         named = set(vset + iset)
         if named and named <= new_names:
             # About something released today: the release is its final form, so
@@ -188,7 +198,8 @@ def main():
             grouped.append(g)
         if e["title"] and e["title"] not in g["titles"]:
             g["titles"].append(e["title"])
-        g["notes"].extend([n for n in e["notes"] if n] or ([e["title"]] if e["title"] else []))
+        lines = [n for n in e["notes"] if n] or ([e["title"]] if e["title"] else [])
+        g["notes"].extend((e["title"], n) for n in lines)
     out = []
     for g in grouped:
         day = {"date": g["date"], "titles": g["titles"], "count": len(g["notes"])}

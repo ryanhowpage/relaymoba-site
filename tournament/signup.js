@@ -139,11 +139,13 @@ function validate(show, taken) {
   return ok;
 }
 
-function collect() {
+function collect(playerRows = []) {
   const players = [];
   for (let i = 0; i < 7; i++) {
     const ign = collapse($("ign" + i).value);
-    if (ign) players.push({ign, discord: $("dc" + i).value.trim().toLowerCase().replace(/^@/, "")});
+    if (!ign) continue;
+    playerRows.push(i);
+    players.push({ign, discord: $("dc" + i).value.trim().toLowerCase().replace(/^@/, "")});
   }
   return {name: collapse($("tname").value), tricode: $("tag").value.trim().toUpperCase(), color: normColor($("color").value), players};
 }
@@ -159,10 +161,10 @@ function fill(team) {
 }
 
 // Puts a server refusal next to its field (e.g. "players.2.ign" -> ign2).
-function showServerError(err) {
+function showServerError(err, playerRows = []) {
   if (!err.field) return false;
   const m = /^players\.(\d+)\.(ign|discord)$/.exec(err.field);
-  const id = err.field === "name" ? "tname" : err.field === "tricode" ? "tag" : err.field === "color" ? "color" : err.field === "logo" ? "logo" : m ? (m[2] === "ign" ? "ign" : "dc") + m[1] : null;
+  const id = err.field === "name" ? "tname" : err.field === "tricode" ? "tag" : err.field === "color" ? "color" : err.field === "logo" ? "logo" : m ? (m[2] === "ign" ? "ign" : "dc") + playerRows[m[1]] : null;
   if (!id || !$(id)) return false;
   setErr(id, err.message); $(id).focus(); return true;
 }

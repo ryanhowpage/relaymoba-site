@@ -152,7 +152,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SL={attack_damage:['KIN','k',0],attack_speed_pct:['Attack speed','k',1],armor_pen:['Kinetic pen %','k',1],flat_armor_pen:['Kinetic pen','k',0],lifesteal:['Lifesteal','k',1],crit_chance:['Crit chance','k',1],crit_damage:['Crit damage','k',1],ability_power:['NRG','e',0],energy_pen:['Energy pen %','e',1],flat_energy_pen:['Energy pen','e',0],spell_crit_chance:['Spell crit chance','e',1],spell_crit_damage:['Spell crit damage','e',1],spell_drain:['Spell drain','e',1],max_hp:['Health','d',0],max_hp_pct:['Max health %','d',1],armor:['Kinetic Resist','d',0],energy_resist:['Energy Resist','d',0],tenacity:['Tenacity','d',1],hp_regen:['Health regen/s','d',2],heal_shield_power:['Heal & shield power','s',1],mana_regen:['Mana regen/s','s',2],max_mana:['Mana','u',0],ability_haste:['Ability haste','u',0],move_speed:['Move speed','u',3]};
 const fmt=(v,m)=>m===1?Math.round(v*100)+'%':m===2?v.toFixed(1):m===3?v.toFixed(2):Math.round(v);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let MEM=[];try{MEM=JSON.parse(localStorage.getItem('bc-builds')||'[]').filter(b=>vby[b.v])}catch(e){}
+let MEM=[];try{MEM=JSON.parse(localStorage.getItem('bc-builds')||'[]')
+ .filter(b=>b && Object.hasOwn(vby,b.v) && Array.isArray(b.items))
+ .map(b=>({...b,items:b.items.filter(r=>r && Object.hasOwn(by,r.id))}))}catch(e){}
 const persist=()=>{try{localStorage.setItem('bc-builds',JSON.stringify(MEM))}catch(e){}};
 const mineFor=v=>MEM.filter(b=>b.v===v);
 function newBuild(v,from){const n=mineFor(v).length+1;const b={uid:uid(),v,name:from?from.name:`${vby[v].n} build ${n}`,tag:from?from.tag:'',items:from?from.items:[]};MEM.push(b);persist();return b}

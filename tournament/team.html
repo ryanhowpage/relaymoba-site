@@ -141,15 +141,23 @@
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
     if (!validate(true, taken)) { $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">Fix the marked fields</h3></div>`; return; }
-    $("save").disabled = true;
+    $("save").disabled = true; $("result").innerHTML = "";
+    const playerRows = [];
     try {
-      team = await api("PUT", `/v1/teams/${id}`, collect(), token);
+      team = await api("PUT", `/v1/teams/${id}`, collect(playerRows), token);
       const file = $("logo").files[0];
-      if (file) { team = await uploadLogo(id, token, file); $("logo").value = ""; }
+      if (file) {
+        try { team = await uploadLogo(id, token, file); $("logo").value = ""; }
+        catch (err) {
+          render();
+          $("result").innerHTML = `<div class="result"><h3>Team details saved</h3><p style="color:var(--gold)">Your logo didn't upload (${esc(err.message)}). Try saving again or choose another file.</p></div>`;
+          return;
+        }
+      }
       fill(team); render();
       $("result").innerHTML = `<div class="result"><h3>Saved</h3></div>`;
     } catch (err) {
-      if (!showServerError(err)) $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`;
+      if (!showServerError(err, playerRows)) $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`;
     } finally { $("save").disabled = false; }
   });
   $("checkin").addEventListener("click", async () => {
