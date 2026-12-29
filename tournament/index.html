@@ -141,8 +141,9 @@
     $("e-rules").textContent = rulesOk ? "" : "Tick this to register.";
     if (!ok || !rulesOk) { $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">Fix the marked fields</h3></div>`; return; }
     busy = true; $("submit").disabled = true; $("result").innerHTML = "";
+    const playerRows = [];
     try {
-      const t = await api("POST", "/v1/teams", collect());
+      const t = await api("POST", "/v1/teams", collect(playerRows));
       const link = new URL(`team.html#${t.id}.${t.token}`, location.href).href;
       const file = $("logo").files[0];
       let logoNote = "";
@@ -162,7 +163,7 @@
       });
       try { [ev, {teams}] = await Promise.all([api("GET", "/v1/event"), api("GET", "/v1/teams")]); render(); } catch (_) {}
     } catch (err) {
-      if (!showServerError(err)) $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`;
+      if (!showServerError(err, playerRows)) $("result").innerHTML = `<div class="result"><h3 style="color:var(--red)">${esc(err.message)}</h3></div>`;
       if (err.status === 409 && err.field) load();
     } finally { busy = false; $("submit").disabled = false; }
   });

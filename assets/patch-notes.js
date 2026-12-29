@@ -10,9 +10,9 @@ window.PatchNotes = (() => {
   const loadRoster = (base, roster) => (roster || fetch(base + 'voyagers.json').then(r => r.json())).then(v => { for (const x of v) ids[x.name] = x.id; }).catch(() => {});
 
   function hl(s, term) {
-    let h = esc(s);
-    if (term) h = h.replace(new RegExp('(' + reEsc(esc(term)) + ')', 'gi'), '<mark>$1</mark>');
-    return h;
+    if (!term) return esc(s);
+    return String(s ?? '').split(new RegExp('(' + reEsc(term) + ')', 'gi'))
+      .map((part, i) => i % 2 ? '<mark>' + esc(part) + '</mark>' : esc(part)).join('');
   }
   const line = (n, term) => {
     const m = /^(Balance|Fix|Fixed|Bug fix|New [a-z ]*?):\s*/i.exec(n);

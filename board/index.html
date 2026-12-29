@@ -264,6 +264,7 @@ function stepHistory(from, to) {
   if (!st || !st.length) return;
   (to[mapId] = to[mapId] || []).push(JSON.stringify(B()));
   boards[mapId] = JSON.parse(st.pop());
+  if (M().sizes) $('#sizeSel').value = B().size;
   changed(true);
 }
 function changed(all) { render(); renderPanel(); save(); if (all) $('#notes').value = B().notes || ''; }
@@ -715,14 +716,29 @@ async function decodeBoard(code) {
   let bytes = unb64u(code.slice(1));
   if (code[0] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
   const o = JSON.parse(new TextDecoder().decode(bytes));
-  if (!MAPS[o.m]) throw new Error('bad map');
+  if (!['z', 'j'].includes(code[0]) || typeof o.m !== 'string' || !Object.hasOwn(MAPS, o.m)) throw new Error('bad map');
+  const map = MAPS[o.m], size = o.s ?? map.size;
+  const point = (x, y) => Number.isFinite(x) && Number.isFinite(y);
+  const placed = (v) => v && point(v.x, v.y) && COLORS.includes(v.color);
+  const stroke = (s) => s && COLORS.includes(s.color) && Number.isFinite(s.w) && s.w > 0 &&
+    Array.isArray(s.pts) && (s.type === 'arrow' ? s.pts.length === 2 : s.type === 'pen' && s.pts.length > 0) &&
+    s.pts.every(p => Array.isArray(p) && point(p[0], p[1]));
+  const {t = [], d = [], k = [], x = []} = o;
+  if (!(map.sizes || [map.size]).includes(size) || ![t, d, k, x].every(Array.isArray) ||
+      !d.every(stroke) || !k.every(v => placed(v) && ['ward', 'danger', 'target'].includes(v.kind)) ||
+      !x.every(v => placed(v) && typeof v.t === 'string' && (v.size === undefined || Number.isFinite(v.size)))) {
+    throw new Error('bad drawing');
+  }
   const full = {b: 'blue', r: 'red', g: 'green'}, count = {};
-  const tokens = (o.t || []).filter((k) => full[k[0]] && MAPS[o.m].teams[full[k[0]]]).map((k) => {
-    const team = full[k[0]]; count[team] = (count[team] || 0) + 1;
-    return {id: uid(), team, n: count[team], x: +k[1] || 0, y: +k[2] || 0, v: k[3] && vyById[k[3]] ? k[3] : null, hidden: !!k[4]};
+  const tokens = t.map(row => {
+    if (!Array.isArray(row) || !point(row[1], row[2]) || !['b', 'r', 'g'].includes(row[0])) throw new Error('bad token');
+    const team = full[row[0]];
+    count[team] = (count[team] || 0) + 1;
+    if (!map.teams[team] || count[team] > size) throw new Error('bad team');
+    const v = typeof row[3] === 'string' && Object.hasOwn(vyById, row[3]) ? row[3] : null;
+    return {id: uid(), team, n: count[team], x: row[1], y: row[2], v, hidden: !!row[4]};
   });
-  const clean = (a) => Array.isArray(a) ? a : [];
-  return {id: o.m, board: {tokens, strokes: clean(o.d), marks: clean(o.k), texts: clean(o.x).map((t) => ({...t, t: String(t.t || '').slice(0, 80)})), notes: String(o.n || ''), size: o.s || MAPS[o.m].size}};
+  return {id: o.m, board: {tokens, strokes: d, marks: k, texts: x.map(v => ({...v, t: v.t.slice(0, 80)})), notes: String(o.n || ''), size}};
 }
 $('#shareBtn').onclick = async () => {
   const btn = $('#shareBtn');
@@ -777,7 +793,9 @@ async function start() {
   if (h) {
     try {
       const got = await decodeBoard(h[1]);
-      mapId = got.id; boards[mapId] = got.board;
+      mapId = got.id;
+      snap();
+      boards[mapId] = got.board;
       history.replaceState(null, '', location.pathname + location.search);
     } catch (e) {}
   }
